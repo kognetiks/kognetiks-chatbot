@@ -8,7 +8,6 @@
  * Author URI:  https://www.kognetiks.com
  * Text Domain: chatbot-chatgpt
  * Domain Path: /languages
- * Network: true
  * Requires at least: 6.0
  * Requires PHP: 8.0
  * License:     GPLv3 or later
