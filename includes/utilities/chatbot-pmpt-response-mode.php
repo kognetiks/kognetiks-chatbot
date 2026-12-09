@@ -145,10 +145,10 @@ function chatbot_chatgpt_resolve_pmpt_responses_mode( $assistant_id, $assistant_
     $current_id = ( is_array( $local_row ) && isset( $local_row['assistant_id'] ) && is_string( $local_row['assistant_id'] ) )
         ? trim( $local_row['assistant_id'] )
         : '';
-    if ( $loaded_id !== $normalized['id'] || $current_id !== trim( $entry['assistant_id'] ) || ! chatbot_chatgpt_pmpt_row_has_local_instructions( $local_row ) ) {
+    if ( $loaded_id !== $normalized['id'] || $current_id !== trim( $entry['assistant_id'] ) ) {
         return array(
             'result' => 'error',
-            'error'  => __( 'Error: This assistant is set to Local mode, but its copied instructions or hosted prompt ID no longer match the saved row. Restore the instructions in Manage Assistants, or switch the row back to Bridge.', 'chatbot-chatgpt' ),
+            'error'  => __( 'Error: This assistant is set to Local mode, but its hosted prompt ID no longer matches the saved row. Check the row in Manage Assistants, or switch the row back to Bridge.', 'chatbot-chatgpt' ),
         );
     }
 
@@ -258,13 +258,14 @@ function chatbot_chatgpt_release_pmpt_row_mode_on_identity_change( $row_id, $pre
 /**
  * Store Local mode for a hosted-prompt row that was just created or given a new ID.
  *
- * Non-empty Additional Instructions on the saved row count as the copy
- * confirmation, because the administrator entered them in the same save. A row
- * without instructions stays on Bridge. Existing rows are not passed here.
+ * The row is new, so there is no hosted prompt to migrate. Local mode applies
+ * whether or not Additional Instructions were entered; a row without them is
+ * allowed, though not recommended. Existing Bridge rows are not passed here.
+ * They still need the manual confirmation in Manage Assistants.
  *
  * @param mixed  $row_id Row ID after the save.
  * @param string $assistant_id External ID after the save.
- * @param string $additional_instructions Additional Instructions after the save.
+ * @param string $additional_instructions Additional Instructions after the save. Unused.
  * @return void
  */
 function chatbot_chatgpt_auto_local_pmpt_row( $row_id, $assistant_id, $additional_instructions ) {
@@ -276,7 +277,7 @@ function chatbot_chatgpt_auto_local_pmpt_row( $row_id, $assistant_id, $additiona
     $is_prompt = function_exists( 'chatbot_chatgpt_id_starts_with' )
         ? chatbot_chatgpt_id_starts_with( $assistant_id, 'pmpt_' )
         : ( 0 === strpos( $assistant_id, 'pmpt_' ) );
-    if ( ! $is_prompt || ! is_string( $additional_instructions ) || '' === trim( $additional_instructions ) ) {
+    if ( ! $is_prompt ) {
         return;
     }
     $map = chatbot_chatgpt_pmpt_row_mode_without( chatbot_chatgpt_get_pmpt_row_mode_map(), $normalized['id'] );

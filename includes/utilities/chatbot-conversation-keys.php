@@ -2001,7 +2001,7 @@ function chatbot_chatgpt_conversation_v2_clear_selected_scope( $user_id, $sessio
  */
 function chatbot_chatgpt_conversation_v2_widget_attribute_pairs( $user_id, $session_id, $page_id, $assistant_id, $row_id ) {
     $platform = function_exists( 'get_option' ) ? get_option( 'chatbot_ai_platform_choice', 'OpenAI' ) : 'OpenAI';
-    if ( ! function_exists( 'chatbot_chatgpt_routes_openai_responses' ) || ! chatbot_chatgpt_routes_openai_responses( $platform, 'Yes', $assistant_id ) ) {
+    if ( ! function_exists( 'chatbot_chatgpt_routes_openai_responses' ) || ! chatbot_chatgpt_routes_openai_responses( $platform, 'Yes', $assistant_id, is_int( $row_id ) ? $row_id : null ) ) {
         return array();
     }
     $scope = chatbot_chatgpt_conversation_v2_row_scope( is_int( $row_id ) ? $row_id : (string) $row_id );

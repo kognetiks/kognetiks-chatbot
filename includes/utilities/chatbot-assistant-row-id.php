@@ -467,20 +467,48 @@ function chatbot_chatgpt_use_assistant_id_for_platform( $platform, $use_assistan
 }
 
 /**
- * True only for an OpenAI asst_ or pmpt_ request that is still allowed to use an assistant.
+ * Mark a request as an assistant request when a trusted row supplies its external ID.
  *
- * @param string $platform Platform choice.
- * @param string $use_assistant_id Yes or No before or after the platform guard.
- * @param string $assistant_id Resolved external ID.
+ * A positive row ID with a non-empty external ID is an assistant, whatever the
+ * ID looks like. The asst_, pmpt_, ag:, and websearch prefixes are not needed.
+ *
+ * @param string   $use_assistant_id Yes or No from the ID resolver.
+ * @param string   $assistant_id Resolved external ID.
+ * @param int|null $assistant_row_id Trusted positive row ID, or null.
+ * @return string Yes or the unchanged $use_assistant_id.
+ */
+function chatbot_chatgpt_row_backed_use_assistant_id( $use_assistant_id, $assistant_id, $assistant_row_id ) {
+
+    $assistant_id = trim( (string) $assistant_id );
+    if ( is_int( $assistant_row_id ) && $assistant_row_id > 0 && '' !== $assistant_id && 'original' !== $assistant_id ) {
+        return 'Yes';
+    }
+    return $use_assistant_id;
+
+}
+
+/**
+ * True for an OpenAI request that goes through the Responses assistant path.
+ *
+ * A trusted positive row ID is enough, with any non-empty external ID. Without
+ * a row, only an asst_ or pmpt_ ID qualifies.
+ *
+ * @param string   $platform Platform choice.
+ * @param string   $use_assistant_id Yes or No before or after the platform guard.
+ * @param string   $assistant_id Resolved external ID.
+ * @param int|null $assistant_row_id Trusted positive row ID, or null.
  * @return bool
  */
-function chatbot_chatgpt_routes_openai_responses( $platform, $use_assistant_id, $assistant_id ) {
+function chatbot_chatgpt_routes_openai_responses( $platform, $use_assistant_id, $assistant_id, $assistant_row_id = null ) {
 
     $use_assistant_id = chatbot_chatgpt_use_assistant_id_for_platform( $platform, $use_assistant_id );
     if ( 'Yes' !== $use_assistant_id || 'OpenAI' !== $platform ) {
         return false;
     }
     $assistant_id = (string) $assistant_id;
+    if ( is_int( $assistant_row_id ) && $assistant_row_id > 0 ) {
+        return '' !== trim( $assistant_id ) && 'original' !== $assistant_id;
+    }
     if ( function_exists( 'chatbot_chatgpt_id_starts_with' ) ) {
         return chatbot_chatgpt_id_starts_with( $assistant_id, 'asst_' ) || chatbot_chatgpt_id_starts_with( $assistant_id, 'pmpt_' );
     }
