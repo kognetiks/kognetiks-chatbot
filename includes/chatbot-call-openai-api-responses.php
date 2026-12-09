@@ -254,10 +254,11 @@ function kchat_openai_extract_output_text( $response_json ) {
         return '';
     }
 
-    $out = '';
+    $out     = '';
+    $sources = array();
 
     // Responses return an "output" array with typed items; text appears in:
-    // message items -> content[] -> {type:"output_text", text:"..."}.
+    // message items -> content[] -> {type:"output_text", text:"...", annotations:[...]}.
     if ( isset( $response_json['output'] ) && is_array( $response_json['output'] ) ) {
         foreach ( $response_json['output'] as $item ) {
             if ( ! is_array( $item ) ) { continue; }
@@ -265,19 +266,70 @@ function kchat_openai_extract_output_text( $response_json ) {
             if ( ( $item['type'] ?? '' ) === 'message' && isset( $item['content'] ) && is_array( $item['content'] ) ) {
                 foreach ( $item['content'] as $c ) {
                     if ( is_array( $c ) && ( $c['type'] ?? '' ) === 'output_text' && isset( $c['text'] ) ) {
-                        $out .= (string) $c['text'];
+                        $out .= chatbot_chatgpt_strip_file_citations( (string) $c['text'] );
+                        $sources = chatbot_chatgpt_collect_file_citation_names( $c, $sources );
                     }
                 }
             }
 
             // Some models may emit a top-level "output_text" item type.
             if ( ( $item['type'] ?? '' ) === 'output_text' && isset( $item['text'] ) ) {
-                $out .= (string) $item['text'];
+                $out .= chatbot_chatgpt_strip_file_citations( (string) $item['text'] );
+                $sources = chatbot_chatgpt_collect_file_citation_names( $item, $sources );
             }
         }
     }
 
-    return trim( $out );
+    $out = trim( $out );
+
+    // Give the reference instead of the raw marker: list the source documents once.
+    if ( $out !== '' && ! empty( $sources ) ) {
+        $out .= "\n\n" . sprintf(
+            /* translators: %s: comma-separated list of source document file names. */
+            __( 'Sources: %s', 'chatbot-chatgpt' ),
+            implode( ', ', $sources )
+        );
+    }
+
+    return $out;
+
+}
+
+/**
+ * Remove file_search citation markers from Responses output text.
+ *
+ * OpenAI embeds markers such as "fileciteturn0file0" in the
+ * text. They are private-use characters, so they show as unprintable boxes.
+ * The matching references are carried in the "annotations" array instead.
+ */
+function chatbot_chatgpt_strip_file_citations( $text ) {
+
+    $text = (string) $text;
+
+    return (string) preg_replace( '/\x{E200}.*?\x{E201}/su', '', $text );
+
+}
+
+/**
+ * Collect unique source file names from an output_text part's file_citation annotations.
+ */
+function chatbot_chatgpt_collect_file_citation_names( $part, $names ) {
+
+    if ( ! is_array( $part ) || empty( $part['annotations'] ) || ! is_array( $part['annotations'] ) ) {
+        return $names;
+    }
+
+    foreach ( $part['annotations'] as $annotation ) {
+        if ( ! is_array( $annotation ) || ( $annotation['type'] ?? '' ) !== 'file_citation' ) {
+            continue;
+        }
+        $filename = isset( $annotation['filename'] ) ? trim( (string) $annotation['filename'] ) : '';
+        if ( $filename !== '' && ! in_array( $filename, $names, true ) ) {
+            $names[] = $filename;
+        }
+    }
+
+    return $names;
 
 }
 

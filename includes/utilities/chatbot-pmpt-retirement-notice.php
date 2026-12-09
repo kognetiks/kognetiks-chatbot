@@ -257,12 +257,12 @@ function chatbot_chatgpt_pmpt_retirement_notice_html( $rows ) {
     $html .= '<p><strong>' . esc_html__( 'Kognetiks Chatbot — Action Required', 'chatbot-chatgpt' ) . '</strong></p>';
     $html .= '<p>' . sprintf(
         /* translators: %s: retirement date */
-        esc_html__( 'OpenAI Prompt Objects retire on %s.', 'chatbot-chatgpt' ),
+        esc_html__( 'OpenAI retired hosted Prompt Objects on %s. Requests that still use them are rejected.', 'chatbot-chatgpt' ),
         '<strong>' . esc_html__( 'November 30, 2026', 'chatbot-chatgpt' ) . '</strong>'
     ) . '</p>';
     $html .= '<p>' . sprintf(
         /* translators: %s: pmpt_ prefix, shown as an example rather than a saved ID */
-        esc_html__( 'If your chatbot uses an OpenAI Prompt ID beginning with %s, review its configuration and migrate from Bridge to Local mode before the deadline.', 'chatbot-chatgpt' ),
+        esc_html__( 'Assistants with an OpenAI Prompt ID beginning with %s are still set to Bridge mode. Switch each one to Local mode in Manage Assistants, or its chats will fail.', 'chatbot-chatgpt' ),
         '<code>pmpt_</code>'
     ) . '</p>';
     $html .= '<p>' . esc_html__( 'Switching modes does not automatically copy your hosted prompt\'s instructions, model, tools, or other settings.', 'chatbot-chatgpt' ) . '</p>';

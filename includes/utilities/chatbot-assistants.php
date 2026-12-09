@@ -1514,6 +1514,10 @@ function update_assistant() {
     if ( function_exists( 'chatbot_chatgpt_release_pmpt_row_mode_on_identity_change' ) ) {
         chatbot_chatgpt_release_pmpt_row_mode_on_identity_change( $id, $previous_assistant_id, $assistant_id );
     }
+    // A new hosted-prompt ID starts in Local mode when instructions are present.
+    if ( $previous_assistant_id !== $assistant_id && function_exists( 'chatbot_chatgpt_auto_local_pmpt_row' ) ) {
+        chatbot_chatgpt_auto_local_pmpt_row( $id, $assistant_id, $additional_instructions );
+    }
 
     wp_die();
 
@@ -1637,6 +1641,11 @@ function add_new_assistant() {
         back_trace('ERROR', 'Failed to insert row into table: ' . $table_name);
         back_trace('ERROR', 'Error details: ' . $wpdb->last_error);
         return false;  // Row insertion failed
+    }
+
+    // New hosted-prompt rows start in Local mode when instructions are present.
+    if ( function_exists( 'chatbot_chatgpt_auto_local_pmpt_row' ) ) {
+        chatbot_chatgpt_auto_local_pmpt_row( $wpdb->insert_id, $assistant_id, $additional_instructions );
     }
 
     wp_die();
