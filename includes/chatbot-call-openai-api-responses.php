@@ -280,7 +280,7 @@ function kchat_openai_extract_output_text( $response_json ) {
         }
     }
 
-    $out = trim( $out );
+    $out = chatbot_chatgpt_tighten_line_end_punctuation( trim( $out ) );
 
     // Give the reference instead of the raw marker: list the source documents once.
     if ( $out !== '' && ! empty( $sources ) ) {
@@ -307,6 +307,24 @@ function chatbot_chatgpt_strip_file_citations( $text ) {
     $text = (string) $text;
 
     return (string) preg_replace( '/\x{E200}.*?\x{E201}/su', '', $text );
+
+}
+
+/**
+ * Remove spaces that sit between a word and punctuation at the end of a line.
+ *
+ * Citation markers removed upstream can leave "word ." or "word  ." behind.
+ * Only punctuation at the end of a line is changed. Trailing spaces after it
+ * are kept.
+ *
+ * @param string $text Response text.
+ * @return string
+ */
+function chatbot_chatgpt_tighten_line_end_punctuation( $text ) {
+
+    $text = (string) $text;
+
+    return (string) preg_replace( '/[ \t]+([.,;:!?])(?=[ \t]*$)/m', '$1', $text );
 
 }
 
