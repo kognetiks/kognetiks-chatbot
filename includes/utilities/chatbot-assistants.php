@@ -895,16 +895,18 @@ function chatbot_chatgpt_render_assistant_configuration( $row_key, $assistant, $
  *
  * @param object $assistant       Database row.
  * @param array  $model_inventory Model picker inventory.
+ * @param string $group           Shade group, "odd" or "even", so each assistant's rows share a background.
  * @return void
  */
-function chatbot_chatgpt_render_manage_assistant_rows( $assistant, $model_inventory ) {
+function chatbot_chatgpt_render_manage_assistant_rows( $assistant, $model_inventory, $group = 'odd' ) {
 
     $row_id      = absint( $assistant->id );
     $row_key     = (string) $row_id;
     $row_id_js   = (string) $row_id;
     $shortcode   = '[chatbot-' . $row_key . ']';
+    $group_class = ( 'even' === $group ) ? 'kchat-assistant-group-even' : 'kchat-assistant-group-odd';
 
-    echo '<tr class="kchat-assistant-overview-row" data-assistant-row="' . esc_attr( $row_key ) . '">';
+    echo '<tr class="kchat-assistant-overview-row ' . esc_attr( $group_class ) . '" data-assistant-row="' . esc_attr( $row_key ) . '">';
     echo '<td class="kchat-assistant-actions">';
     echo '<button type="button" class="button button-primary button-small" onclick="updateChatgptAssistant(' . $row_id_js . '); return false;" aria-label="' . esc_attr( sprintf( __( 'Update %s', 'chatbot-chatgpt' ), $shortcode ) ) . '">' . esc_html__( 'Update', 'chatbot-chatgpt' ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $row_id_js is absint digits only.
     echo '<button type="button" class="button button-primary button-small" onclick="deleteChatgptAssistant(' . $row_id_js . '); return false;" aria-label="' . esc_attr( sprintf( __( 'Delete %s', 'chatbot-chatgpt' ), $shortcode ) ) . '">' . esc_html__( 'Delete', 'chatbot-chatgpt' ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $row_id_js is absint digits only.
@@ -916,7 +918,7 @@ function chatbot_chatgpt_render_manage_assistant_rows( $assistant, $model_invent
     echo '<td class="kchat-col-common-name"><input type="text" name="common_name_' . esc_attr( $row_key ) . '" id="' . esc_attr( chatbot_chatgpt_assistant_control_id( 'common_name_' . $row_key ) ) . '" value="' . esc_attr( $assistant->common_name ) . '" aria-label="' . esc_attr( sprintf( __( 'Common Name for %s', 'chatbot-chatgpt' ), $shortcode ) ) . '"></td>';
     echo '</tr>';
 
-    echo '<tr class="kchat-assistant-details-row" id="kchat-assistant-details-row-' . esc_attr( $row_key ) . '" data-assistant-row="' . esc_attr( $row_key ) . '" hidden>';
+    echo '<tr class="kchat-assistant-details-row ' . esc_attr( $group_class ) . '" id="kchat-assistant-details-row-' . esc_attr( $row_key ) . '" data-assistant-row="' . esc_attr( $row_key ) . '" hidden>';
     echo '<td colspan="4">';
     chatbot_chatgpt_render_assistant_configuration( $row_key, $assistant, $model_inventory );
     echo '</td>';
@@ -927,12 +929,15 @@ function chatbot_chatgpt_render_manage_assistant_rows( $assistant, $model_invent
 /**
  * Overview row and collapsed Details row for adding an assistant.
  *
- * @param array $model_inventory Model picker inventory.
+ * @param array  $model_inventory Model picker inventory.
+ * @param string $group           Shade group, "odd" or "even".
  * @return void
  */
-function chatbot_chatgpt_render_new_manage_assistant_rows( $model_inventory ) {
+function chatbot_chatgpt_render_new_manage_assistant_rows( $model_inventory, $group = 'odd' ) {
 
-    echo '<tr class="kchat-assistant-overview-row kchat-assistant-new-row" data-assistant-row="new">';
+    $group_class = ( 'even' === $group ) ? 'kchat-assistant-group-even' : 'kchat-assistant-group-odd';
+
+    echo '<tr class="kchat-assistant-overview-row kchat-assistant-new-row ' . esc_attr( $group_class ) . '" data-assistant-row="new">';
     echo '<td class="kchat-assistant-actions">';
     echo '<button type="button" class="button button-primary button-small" onclick="addNewChatgptAssistant(); return false;">' . esc_html__( 'Add New Assistant', 'chatbot-chatgpt' ) . '</button>';
     chatbot_chatgpt_render_assistant_details_toggle( 'new', __( 'Details for a new assistant', 'chatbot-chatgpt' ), true );
@@ -941,7 +946,7 @@ function chatbot_chatgpt_render_new_manage_assistant_rows( $model_inventory ) {
     echo '<td class="kchat-col-assistant-id"><label for="' . esc_attr( chatbot_chatgpt_assistant_control_id( 'new_assistant_id' ) ) . '">' . esc_html__( 'Assistant ID', 'chatbot-chatgpt' ) . ' <span class="kchat-required-mark">' . esc_html__( 'Required', 'chatbot-chatgpt' ) . '</span></label><input type="text" name="new_assistant_id" id="' . esc_attr( chatbot_chatgpt_assistant_control_id( 'new_assistant_id' ) ) . '" placeholder="' . esc_attr__( 'Please provide the GPT Assistant Id.', 'chatbot-chatgpt' ) . '" aria-label="' . esc_attr__( 'Assistant ID for a new assistant', 'chatbot-chatgpt' ) . '"></td>';
     echo '<td class="kchat-col-common-name"><label for="' . esc_attr( chatbot_chatgpt_assistant_control_id( 'new_common_name' ) ) . '">' . esc_html__( 'Common Name', 'chatbot-chatgpt' ) . ' <span class="kchat-required-mark">' . esc_html__( 'Required', 'chatbot-chatgpt' ) . '</span></label><input type="text" name="new_common_name" id="' . esc_attr( chatbot_chatgpt_assistant_control_id( 'new_common_name' ) ) . '" placeholder="' . esc_attr__( 'Common Name', 'chatbot-chatgpt' ) . '" aria-label="' . esc_attr__( 'Common Name for a new assistant', 'chatbot-chatgpt' ) . '"></td>';
     echo '</tr>';
-    echo '<tr class="kchat-assistant-details-row" id="kchat-assistant-details-row-new" data-assistant-row="new">';
+    echo '<tr class="kchat-assistant-details-row ' . esc_attr( $group_class ) . '" id="kchat-assistant-details-row-new" data-assistant-row="new">';
     echo '<td colspan="4">';
     chatbot_chatgpt_render_assistant_configuration( 'new', null, $model_inventory );
     echo '</td>';
@@ -1034,8 +1039,14 @@ function display_chatbot_chatgpt_assistants_table() {
         table.kchat-assistants-overview tr.kchat-assistant-details-row[hidden] {
             display: none !important;
         }
+        /* Alternate background per assistant: overview row and its Details row share one shade. */
+        table.kchat-assistants-overview tbody tr.kchat-assistant-group-odd > td {
+            background: #ffffff;
+        }
+        table.kchat-assistants-overview tbody tr.kchat-assistant-group-even > td {
+            background: #eef3f8;
+        }
         table.kchat-assistants-overview tr.kchat-assistant-details-row > td {
-            background: #f6f7f7;
             text-align: left;
         }
         .kchat-assistant-details h3,
@@ -1111,7 +1122,7 @@ function display_chatbot_chatgpt_assistants_table() {
         'chatbot_refresh_openai_models'
     );
     echo '<p><a class="button" href="' . esc_url( $refresh_url ) . '">' . esc_html__( 'Refresh OpenAI model list', 'chatbot-chatgpt' ) . '</a></p>';
-    echo '<table class="widefat striped kchat-assistants-overview">';
+    echo '<table class="widefat kchat-assistants-overview">';
     echo '<colgroup>';
     echo '<col class="kchat-col-actions">';
     echo '<col class="kchat-col-shortcode">';
@@ -1128,11 +1139,13 @@ function display_chatbot_chatgpt_assistants_table() {
     echo '</thead>';
     echo '<tbody>';
 
+    $assistant_index = 0;
     foreach ($assistants as $assistant) {
-        chatbot_chatgpt_render_manage_assistant_rows( $assistant, $model_inventory );
+        chatbot_chatgpt_render_manage_assistant_rows( $assistant, $model_inventory, ( 0 === $assistant_index % 2 ) ? 'even' : 'odd' );
+        $assistant_index++;
     }
 
-    chatbot_chatgpt_render_new_manage_assistant_rows( $model_inventory );
+    chatbot_chatgpt_render_new_manage_assistant_rows( $model_inventory, ( 0 === $assistant_index % 2 ) ? 'even' : 'odd' );
     echo '</tbody>';
     echo '</table>';
     echo '</div>';
