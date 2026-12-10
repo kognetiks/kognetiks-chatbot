@@ -24,6 +24,7 @@ package.json
 # package.json
 /test-harness/
 /tests/
+.pcpignore
 
 # Ignore internal folders and files
 /z-internal/
