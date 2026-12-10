@@ -52,7 +52,7 @@ function kognetiks_insights_stop_scoring() {
 function kognetiks_insights_reset_scoring() {
 
     global $wpdb;
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_conversation_log';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_conversation_log' );
     // Reset all sentiment scores to NULL
     $wpdb->query("UPDATE $table_name SET sentiment_score = NULL WHERE user_type IN ('Visitor', 'Chatbot')");
     kognetiks_insights_set_scoring_lock(false); // Clear lock on reset
@@ -70,7 +70,7 @@ function kognetiks_insights_restart_scoring() {
 function kognetiks_insights_score_conversations_without_sentiment_score() {
     
     global $wpdb;
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_conversation_log';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_conversation_log' );
     $batch_size = 100; // Process 100 records at a time
 
     // Get the last scoring date
@@ -94,7 +94,7 @@ function kognetiks_insights_score_conversations_without_sentiment_score() {
     }
 
     // Create a temporary table to track processed IDs
-    $temp_table = $wpdb->prefix . 'temp_processed_sentiment';
+    $temp_table = esc_sql( $wpdb->prefix . 'temp_processed_sentiment' );
     $wpdb->query("CREATE TEMPORARY TABLE IF NOT EXISTS $temp_table (id bigint(20) PRIMARY KEY)");
 
     $total_processed = 0;
@@ -167,7 +167,7 @@ function kognetiks_insights_score_conversations_without_sentiment_score() {
 function kognetiks_insights_score_conversations_without_sentiment_score_ai_based() {
 
     global $wpdb;
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_conversation_log';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_conversation_log' );
     $batch_size = 100; // Process 100 records at a time
 
     // Get the last scoring date

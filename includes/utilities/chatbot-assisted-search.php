@@ -78,7 +78,7 @@ function assistant_permission_callback( $request ) {
     
     global $wpdb;
     // Use your table name (including the prefix)
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
     
     // Check if the assistant ID exists in the table
 

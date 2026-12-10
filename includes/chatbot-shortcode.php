@@ -1296,7 +1296,7 @@ function register_chatbot_shortcodes($number_of_shortcodes = null) {
     // Make sure the number of shortcodes is set
     global $wpdb;
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
 
     // Check if the table exists
     $table_exists = $wpdb->get_var("SHOW TABLES LIKE '$table_name'") == $table_name;

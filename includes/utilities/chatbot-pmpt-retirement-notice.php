@@ -50,7 +50,7 @@ function chatbot_chatgpt_pmpt_retirement_guide_url() {
  */
 function chatbot_chatgpt_pmpt_retirement_prompt_rows() {
     global $wpdb;
-    $table = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $table = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
     $exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
     if ( $exists !== $table ) {
         return array();

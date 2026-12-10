@@ -174,7 +174,7 @@ function chatbot_chatgpt_uninstall() {
     );
 
     foreach ( $tables_to_drop as $table ) {
-        $table_name = $wpdb->prefix . $table;
+        $table_name = esc_sql( $wpdb->prefix . $table );
         $execute_query(
             "DROP TABLE IF EXISTS `{$table_name}`",
             "drop table {$table_name}"

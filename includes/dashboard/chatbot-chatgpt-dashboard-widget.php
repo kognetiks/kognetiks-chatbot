@@ -85,7 +85,7 @@ function chatbot_chatgpt_dashboard_widget_content() {
     }
         
     // Get chat statistics
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_conversation_log';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_conversation_log' );
     
     // Check if table exists first
     $table_exists = $wpdb->get_var("SHOW TABLES LIKE '$table_name'");

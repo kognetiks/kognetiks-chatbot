@@ -112,7 +112,7 @@ function generate_markov_text_flask_model($startWords = [], $max_tokens = 500, $
 function checkKeyInDatabase($key, $attempts = 1) {
 
     global $wpdb;
-    $table_name = $wpdb->prefix . 'chatbot_markov_chain';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_markov_chain' );
 
     // Limit attempts before proceeding
     if ($attempts > esc_attr(get_option('chatbot_markov_chain_length', 3))) {
@@ -150,7 +150,7 @@ function checkKeyInDatabase($key, $attempts = 1) {
 function getNextWordFromDatabase($currentWord, $attempts = 1, $randomWordAttempts = 0) {
 
     global $wpdb;
-    $table_name = $wpdb->prefix . 'chatbot_markov_chain';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_markov_chain' );
 
     // Limit for attempts to find a next word using $currentWord
     $maxAttempts = esc_attr(get_option('chatbot_markov_chain_length', 3));
@@ -275,7 +275,7 @@ function getNextWordFromDatabase($currentWord, $attempts = 1, $randomWordAttempt
 function getRandomWordFromDatabase() {
 
     global $wpdb;
-    $table_name = $wpdb->prefix . 'chatbot_markov_chain';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_markov_chain' );
 
     // Query to get a random word from the database
     $randomWord = $wpdb->get_var("SELECT word FROM $table_name ORDER BY RAND() LIMIT 1");

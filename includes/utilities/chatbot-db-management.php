@@ -21,7 +21,7 @@ function create_chatbot_chatgpt_interactions_table() {
 
     global $wpdb;
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_interactions';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_interactions' );
     
     $charset_collate = $wpdb->get_charset_collate();
 
@@ -71,7 +71,7 @@ function update_interaction_tracking() {
 
     // Get current date and table name
     $today = current_time('Y-m-d');
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_interactions';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_interactions' );
 
     // Check if today's date already exists in the table
     $existing_count = $wpdb->get_var($wpdb->prepare("SELECT count FROM $table_name WHERE date = %s", $today));
@@ -108,7 +108,7 @@ function create_conversation_logging_table() {
     // chatbot_chatgpt_check_version();
 
     // Check if the table already exists
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_conversation_log';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_conversation_log' );
 
     if ($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table_name)) === $table_name) {
 
@@ -265,7 +265,7 @@ function append_message_to_conversation_log($session_id, $user_id, $page_id, $us
     // Get the $assistant_name from the transient - REMOVED - LET'S AVOID AN ADDITIONAL CALL TO THE DB HERE - Ver 2.2.7
     $assistant_name = get_chatbot_chatgpt_transients('assistant_name', $user_id, $page_id, $session_id);
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_conversation_log';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_conversation_log' );
 
     // Check if sentiment_score column exists and insights module is available
     $include_sentiment_score = false;
@@ -385,7 +385,7 @@ function chatbot_chatgpt_conversation_log_cleanup() {
     $purge_date = current_datetime()->modify('-' . intval($days_to_keep) . ' days')->format('Y-m-d');
 
     // Get the table name
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_conversation_log';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_conversation_log' );
 
     // Prepare and execute the SQL statement
     $delete_result = $wpdb->query($wpdb->prepare("DELETE FROM $table_name WHERE interaction_time < %s", $purge_date));
@@ -430,7 +430,7 @@ function chatbot_chatgpt_add_sentiment_score_column() {
 
     global $wpdb;
     
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_conversation_log';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_conversation_log' );
     
     // Check if the table exists
     if ($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table_name)) !== $table_name) {

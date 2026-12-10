@@ -18,7 +18,7 @@ function create_chatbot_chatgpt_assistants_table() {
 
     global $wpdb;
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
     
     $charset_collate = $wpdb->get_charset_collate();
 
@@ -94,7 +94,7 @@ function drop_chatbot_chatgpt_assistants_table() {
 
     global $wpdb;
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
     
     // Table identifiers cannot be passed as %s placeholders; %i needs WP 6.2 and the plugin minimum is 6.0.
     $sql = 'DROP TABLE IF EXISTS `' . esc_sql( $table_name ) . '`;';
@@ -107,7 +107,7 @@ function get_chatbot_chatgpt_assistant_by_common_name($common_name) {
 
     global $wpdb;
     
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
 
 
     $assistant_details = $wpdb->get_row(
@@ -129,7 +129,7 @@ function get_chatbot_chatgpt_assistant_by_key($id) {
 
     $assistant_details = array();
     
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
 
  
     $assistant_details = $wpdb->get_row(
@@ -175,7 +175,7 @@ function get_chatbot_chatgpt_assistant_by_assistant_id( $assistant_id ) {
         return array();
     }
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
 
     $assistant_details = $wpdb->get_row(
         $wpdb->prepare(
@@ -220,7 +220,7 @@ function chatbot_chatgpt_ensure_assistants_vector_store_column( $table_name = ''
 
     global $wpdb;
 
-    $site_table = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $site_table = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
     if ( ! is_string( $table_name ) || ! preg_match( '/^' . preg_quote( $site_table, '/' ) . '(?:_[A-Za-z0-9]+)?$/', $table_name ) ) {
         $table_name = $site_table;
     }
@@ -261,7 +261,7 @@ function chatbot_chatgpt_ensure_assistants_model_column( $table_name = '' ) {
 
     global $wpdb;
 
-    $site_table = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $site_table = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
     if ( ! is_string( $table_name ) || ! preg_match( '/^' . preg_quote( $site_table, '/' ) . '(?:_[A-Za-z0-9]+)?$/', $table_name ) ) {
         $table_name = $site_table;
     }
@@ -550,7 +550,7 @@ function update_chatbot_chatgpt_number_of_shortcodes() {
 
     global $wpdb;
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
 
     // Check if the table exists using a prepared statement
     $table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table_name)) == $table_name;
@@ -971,7 +971,7 @@ function display_chatbot_chatgpt_assistants_table() {
 
     global $wpdb;
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
     chatbot_chatgpt_ensure_assistants_vector_store_column();
     chatbot_chatgpt_ensure_assistants_model_column();
     $assistants = $wpdb->get_results("SELECT * FROM $table_name");
@@ -1460,7 +1460,7 @@ function update_assistant() {
 
     global $wpdb;
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
 
     chatbot_chatgpt_ensure_assistants_vector_store_column();
     chatbot_chatgpt_ensure_assistants_model_column();
@@ -1557,7 +1557,7 @@ function delete_assistant() {
 
     global $wpdb;
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
 
     $id = intval( $_POST['id'] ?? 0 );
     $wpdb->delete($table_name, array('id' => $id));
@@ -1589,7 +1589,7 @@ function add_new_assistant() {
 
     global $wpdb;
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
 
     // Check that the table exists
     if ($wpdb->get_var("SHOW TABLES LIKE '$table_name'") !== $table_name) {
@@ -1679,7 +1679,7 @@ function upgrade_chatbot_chatgpt_assistants_table() {
 
     global $wpdb;
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
 
     // Retrieve options from wp_options table
     $assistant_id = esc_attr(get_option('assistant_id'), '');

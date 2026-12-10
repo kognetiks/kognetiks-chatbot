@@ -522,7 +522,7 @@ function chatbot_chatgpt_beta_markov_table_name() {
 function chatbot_chatgpt_beta_purge_markov_rows() {
     global $wpdb;
 
-    $table = chatbot_chatgpt_beta_markov_table_name();
+    $table = esc_sql( chatbot_chatgpt_beta_markov_table_name() );
     if ( $table === '' || ! isset( $wpdb ) || ! is_object( $wpdb ) ) {
         return true;
     }

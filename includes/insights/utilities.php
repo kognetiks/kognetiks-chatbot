@@ -19,7 +19,7 @@ function kognetiks_insights_get_chatbot_chatgpt_conversation_log_data() {
 
     global $wpdb;
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_conversation_log';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_conversation_log' );
 
     $results = $wpdb->get_results("SELECT * FROM $table_name");
 
@@ -37,7 +37,7 @@ function kognetiks_insights_count_chatbot_chatgpt_conversation_log_data() {
 
     global $wpdb;
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_conversation_log';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_conversation_log' );
 
     $count = $wpdb->get_var("SELECT COUNT(*) FROM $table_name");
 
@@ -55,7 +55,7 @@ function kognetiks_insights_total_tokens() {
 
     global $wpdb;
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_conversation_log';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_conversation_log' );
 
     //SQL Query to total the number of Prompt Tokens used where user_type = "Prompt Tokens" and values is integer in "messsage_text"
     $prompt_tokens_total = $wpdb->get_var("SELECT SUM(CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(message_text, 'prompt_tokens:', -1), ' completion_tokens:', 1) AS UNSIGNED)) FROM $table_name WHERE user_type = 'Prompt Tokens'");
@@ -142,7 +142,7 @@ function kognetiks_insights_total_tokens() {
 function kognetiks_insights_get_time_based_conversation_counts($period = 'Today', $user_type = 'All') {
 
     global $wpdb;
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_conversation_log';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_conversation_log' );
     
     // First, let's check if we have any data at all
     $total_records = $wpdb->get_var("SELECT COUNT(*) FROM `$table_name`");
@@ -230,7 +230,7 @@ function kognetiks_insights_get_time_based_conversation_counts($period = 'Today'
 function kognetiks_insights_get_message_statistics($period = 'Today', $user_type = 'All') {
 
     global $wpdb;
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_conversation_log';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_conversation_log' );
     
     // First, let's check if we have any data at all
     $total_records = $wpdb->get_var("SELECT COUNT(*) FROM `$table_name`");
@@ -323,7 +323,7 @@ function kognetiks_insights_get_message_statistics($period = 'Today', $user_type
 function kognetiks_insights_get_session_statistics($period = 'Today', $user_type = 'All') {
 
     global $wpdb;
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_conversation_log';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_conversation_log' );
     
     // Define period ranges (same as above)
     $periods = array(
@@ -414,7 +414,7 @@ function kognetiks_insights_get_session_statistics($period = 'Today', $user_type
 function kognetiks_insights_get_token_statistics($period = 'Today', $user_type = 'All') {
 
     global $wpdb;
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_conversation_log';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_conversation_log' );
     
     // Define period ranges (same as above)
     $periods = array(
@@ -491,7 +491,7 @@ function kognetiks_insights_get_token_statistics($period = 'Today', $user_type =
 function kognetiks_insights_get_visitor_statistics($period = 'Today', $user_type = 'All') {
 
     global $wpdb;
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_conversation_log';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_conversation_log' );
     
     // Define period ranges (same as above)
     $periods = array(
@@ -590,7 +590,7 @@ function kognetiks_insights_get_visitor_statistics($period = 'Today', $user_type
 function kognetiks_insights_get_engagement_statistics($period = 'Today', $user_type = 'All') {
 
     global $wpdb;
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_conversation_log';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_conversation_log' );
     
     // Define period ranges (same as above)
     $periods = array(
@@ -703,7 +703,7 @@ function kognetiks_insights_get_engagement_statistics($period = 'Today', $user_t
 function kognetiks_insights_get_sentiment_statistics($period = 'Today', $user_type = 'All') {
     
     global $wpdb;
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_conversation_log';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_conversation_log' );
     
     // Define period ranges (same as above)
     $periods = array(

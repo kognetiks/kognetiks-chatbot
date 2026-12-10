@@ -198,7 +198,7 @@ function chatbot_chatgpt_kn_normalize_analysis_rows( $rows ) {
 function chatbot_chatgpt_kn_build_analysis_csv() {
     global $wpdb;
 
-    $table = chatbot_chatgpt_kn_table_name( 'chatbot_chatgpt_knowledge_base_tfidf' );
+    $table = esc_sql( chatbot_chatgpt_kn_table_name( 'chatbot_chatgpt_knowledge_base_tfidf' ) );
     if ( $table === '' || ! chatbot_chatgpt_kn_table_exists( $table ) ) {
         return '';
     }
@@ -283,7 +283,7 @@ function chatbot_chatgpt_kn_table_exists( $table ) {
 function chatbot_chatgpt_kn_delete_all_rows( $suffix ) {
     global $wpdb;
 
-    $table = chatbot_chatgpt_kn_table_name( $suffix );
+    $table = esc_sql( chatbot_chatgpt_kn_table_name( $suffix ) );
     if ( $table === '' || ! chatbot_chatgpt_kn_table_exists( $table ) ) {
         return true;
     }
@@ -333,7 +333,7 @@ function chatbot_chatgpt_kn_revalidate_knowledge_base() {
         return;
     }
 
-    $table = chatbot_chatgpt_kn_table_name( 'chatbot_chatgpt_knowledge_base' );
+    $table = esc_sql( chatbot_chatgpt_kn_table_name( 'chatbot_chatgpt_knowledge_base' ) );
     if ( $table === '' || ! chatbot_chatgpt_kn_table_exists( $table ) ) {
         update_option( 'chatbot_chatgpt_protected_content_migration_v1', 'completed', false );
         return;

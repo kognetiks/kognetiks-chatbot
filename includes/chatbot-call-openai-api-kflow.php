@@ -161,7 +161,7 @@ function chatbot_chatgpt_retrieve_answers($session_id, $user_id, $page_id, $assi
 
     global $wpdb;
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_conversation_log';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_conversation_log' );
     $max_answers = max( 0, (int) $max_answers );
 
     if ( $max_answers < 1 ) {

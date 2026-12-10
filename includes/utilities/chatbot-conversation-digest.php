@@ -88,7 +88,7 @@ function chatbot_chatgpt_send_conversation_digest() {
     }
     
     global $wpdb;
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_conversation_log';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_conversation_log' );
     
     // Get the last digest timestamp (stored as an option)
     $last_digest_timestamp = get_option('chatbot_chatgpt_last_digest_timestamp', '');

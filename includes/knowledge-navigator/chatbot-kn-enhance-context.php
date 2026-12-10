@@ -50,7 +50,7 @@ function kn_enhance_context( $message ) {
     });
 
     // Find matches in the knowledge base
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_knowledge_base';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_knowledge_base' );
     $results = [];
 
     // Check if the table exists

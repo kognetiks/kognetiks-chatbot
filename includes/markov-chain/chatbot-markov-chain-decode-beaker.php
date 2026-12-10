@@ -17,8 +17,8 @@ function generate_markov_text_beaker_model($startWords = [], $max_tokens = 500, 
     
 
     global $chatbot_markov_chain_fallback_response, $wpdb;
-    $markov_chain_table = $wpdb->prefix . 'chatbot_markov_chain';
-    $tfidf_table = $wpdb->prefix . 'chatbot_chatgpt_knowledge_base_tfidf';
+    $markov_chain_table = esc_sql( $wpdb->prefix . 'chatbot_markov_chain' );
+    $tfidf_table = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_knowledge_base_tfidf' );
 
     // Check if the table exists
     if ($wpdb->get_var("SHOW TABLES LIKE '$tfidf_table'") !== $tfidf_table) {
