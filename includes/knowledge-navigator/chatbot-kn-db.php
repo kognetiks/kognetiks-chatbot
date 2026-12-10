@@ -208,12 +208,3 @@ function store_top_words() {
 
 }
 
-// Save the results to private plugin options. Public results files are removed.
-function output_results() {
-
-    global $topWords;
-
-    chatbot_chatgpt_kn_store_analysis_rows( $topWords );
-
-    return;
-}

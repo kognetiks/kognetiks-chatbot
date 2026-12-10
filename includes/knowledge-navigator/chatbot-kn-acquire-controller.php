@@ -717,13 +717,6 @@ function chatbot_kn_output_the_results() {
         "SELECT word, score FROM {$wpdb->prefix}chatbot_chatgpt_knowledge_base_tfidf ORDER BY score DESC"
     );
 
-    chatbot_chatgpt_kn_store_analysis_rows( $results );
-
-    // Retrieve the list of words and the score for each word ordered by score descending in the TF-IDF table
-    $results = $wpdb->get_results(
-        "SELECT word, score FROM {$wpdb->prefix}chatbot_chatgpt_knowledge_base_tfidf ORDER BY score DESC"
-    );
-
     // Store the top words for context
     $chatbot_chatgpt_kn_conversation_context = "This site includes references to and information about the following topics: ";
 

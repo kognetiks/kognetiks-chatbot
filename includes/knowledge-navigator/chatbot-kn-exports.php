@@ -2,10 +2,11 @@
 /**
  * Kognetiks Chatbot - Knowledge Navigator export storage and retirement.
  *
- * Analysis output is stored in non-autoloaded options and streamed to an
- * administrator after a capability and nonce check. CSV and JSON files are not
- * left in the public plugin directory. Options and PHP authorization do not
- * protect a file the web server can read directly, so those files are removed.
+ * The analysis CSV is built from the TF-IDF table when an administrator asks for
+ * it, after a capability and nonce check, and is streamed without being stored.
+ * CSV and JSON files are not left in the public plugin directory. Options and PHP
+ * authorization do not protect a file the web server can read directly, so those
+ * files are removed.
  *
  * @package chatbot-chatgpt
  */
@@ -31,23 +32,6 @@ function chatbot_chatgpt_kn_public_export_basenames() {
         'results-pages.log',
         'results-posts.log',
     );
-}
-
-/**
- * Option name for a stored analysis export. Anything else is rejected.
- *
- * @param string $which csv or json.
- * @return string
- */
-function chatbot_chatgpt_kn_export_storage_key( $which ) {
-    if ( $which === 'csv' ) {
-        return 'chatbot_chatgpt_kn_export_csv';
-    }
-    if ( $which === 'json' ) {
-        return 'chatbot_chatgpt_kn_export_json';
-    }
-
-    return '';
 }
 
 /**
@@ -205,17 +189,31 @@ function chatbot_chatgpt_kn_normalize_analysis_rows( $rows ) {
 }
 
 /**
- * Store analysis output in options and remove any public copy of those files.
+ * Build the analysis CSV from the TF-IDF table, highest score first.
  *
- * @param mixed $rows Analysis rows.
- * @return bool
+ * The table is the only copy of this data, so nothing is stored in options.
+ *
+ * @return string CSV text, or an empty string when there are no rows or the table is missing.
  */
-function chatbot_chatgpt_kn_store_analysis_rows( $rows ) {
+function chatbot_chatgpt_kn_build_analysis_csv() {
+    global $wpdb;
+
+    $table = chatbot_chatgpt_kn_table_name( 'chatbot_chatgpt_knowledge_base_tfidf' );
+    if ( $table === '' || ! chatbot_chatgpt_kn_table_exists( $table ) ) {
+        return '';
+    }
+
+    // $table comes from the allow-list in chatbot_chatgpt_kn_table_name(), not from user input.
+    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    $rows = $wpdb->get_results( "SELECT word, score FROM {$table} ORDER BY score DESC", ARRAY_A );
     $rows = chatbot_chatgpt_kn_normalize_analysis_rows( $rows );
+    if ( empty( $rows ) ) {
+        return '';
+    }
 
     $handle = fopen( 'php://temp', 'w+' );
     if ( false === $handle ) {
-        return false;
+        return '';
     }
 
     // Explicit empty $escape silences PHP 8.4+ deprecation and matches RFC 4180 / future PHP default.
@@ -227,27 +225,7 @@ function chatbot_chatgpt_kn_store_analysis_rows( $rows ) {
     $csv = stream_get_contents( $handle );
     fclose( $handle );
 
-    if ( ! is_string( $csv ) ) {
-        return false;
-    }
-
-    $csv_key  = chatbot_chatgpt_kn_export_storage_key( 'csv' );
-    $json_key = chatbot_chatgpt_kn_export_storage_key( 'json' );
-    if ( $csv_key === '' || $json_key === '' ) {
-        return false;
-    }
-
-    $json = wp_json_encode( $rows );
-    if ( ! is_string( $json ) ) {
-        return false;
-    }
-
-    update_option( $csv_key, $csv, false );
-    update_option( $json_key, $json, false );
-
-    $removed = chatbot_chatgpt_kn_remove_public_export_files();
-
-    return ( false !== $removed );
+    return is_string( $csv ) ? $csv : '';
 }
 
 /**
@@ -331,8 +309,6 @@ function chatbot_chatgpt_kn_invalidate_unscoped_knowledge() {
     }
 
     update_option( 'chatbot_chatgpt_kn_conversation_context', '', false );
-    delete_option( 'chatbot_chatgpt_kn_export_csv' );
-    delete_option( 'chatbot_chatgpt_kn_export_json' );
 
     return true;
 }
@@ -438,8 +414,6 @@ function chatbot_chatgpt_protected_content_transition() {
     if ( get_option( 'chatbot_chatgpt_protected_content_prompt_cleared_v1', '' ) !== 'yes' ) {
         $had_context = (string) get_option( 'chatbot_chatgpt_kn_conversation_context', '' ) !== '';
         update_option( 'chatbot_chatgpt_kn_conversation_context', '', false );
-        delete_option( 'chatbot_chatgpt_kn_export_csv' );
-        delete_option( 'chatbot_chatgpt_kn_export_json' );
 
         $action = (string) get_option( 'chatbot_chatgpt_kn_action', '' );
         $active = array( 'phase 1', 'phase 2', 'phase 3', 'phase 4', 'phase 5', 'phase 6', 'phase 7', 'phase 8' );
@@ -472,3 +446,26 @@ function chatbot_chatgpt_protected_content_transition() {
     }
 }
 add_action( 'init', 'chatbot_chatgpt_protected_content_transition', 22 );
+
+/**
+ * One-time removal of retired plugin options.
+ *
+ * The download is built from the TF-IDF table, so the stored analysis CSV and
+ * JSON options are no longer read or written. The legacy chatbot_chatgpt_plugin_version
+ * option was replaced by chatbot_chatgpt_version_installed in 2.4.1. Sites that still
+ * hold these rows have them removed once.
+ *
+ * @return void
+ */
+function chatbot_chatgpt_kn_remove_retired_export_options() {
+    if ( get_option( 'chatbot_chatgpt_kn_export_options_removed_v2', '' ) === 'yes' ) {
+        return;
+    }
+
+    delete_option( 'chatbot_chatgpt_kn_export_csv' );
+    delete_option( 'chatbot_chatgpt_kn_export_json' );
+    delete_option( 'chatbot_chatgpt_kn_export_json_removed_v1' );
+    delete_option( 'chatbot_chatgpt_plugin_version' );
+    update_option( 'chatbot_chatgpt_kn_export_options_removed_v2', 'yes', false );
+}
+add_action( 'init', 'chatbot_chatgpt_kn_remove_retired_export_options', 23 );

@@ -62,8 +62,6 @@ function chatbot_chatgpt_options_export_without_secrets( $options ) {
 
 function chatbot_chatgpt_download_options_data() {
 
-    global $chatbot_chatgpt_plugin_dir_path;
-
     global $wpdb;
 
     // Security: Check capability
@@ -77,20 +75,15 @@ function chatbot_chatgpt_download_options_data() {
     }
 
     // Ensure no output is sent before headers
-    if (headers_sent()) {
+    if ( headers_sent() ) {
         wp_die( esc_html__( 'Headers already sent. Cannot proceed with the download.', 'chatbot-chatgpt' ) );
     }
 
-    $debug_dir_path = $chatbot_chatgpt_plugin_dir_path . 'debug/';
-
-    // Ensure the directory exists or attempt to create it
-    if (!create_directory_and_index_file($debug_dir_path)) {
-        wp_die( esc_html__( 'Failed to create debug directory.', 'chatbot-chatgpt' ) );
+    // Only json and csv are offered by the settings screen.
+    $output_choice = sanitize_key( get_option( 'chatbot_chatgpt_options_exporter_extension', 'csv' ) );
+    if ( 'json' !== $output_choice && 'csv' !== $output_choice ) {
+        wp_die( esc_html__( 'Invalid output choice.', 'chatbot-chatgpt' ) );
     }
-
-    $output_choice = strtolower(esc_attr(get_option('chatbot_chatgpt_options_exporter_extension', 'csv')));
-
-    $options_file = $debug_dir_path . 'chatbot-chatgpt-options.' . $output_choice;
 
     // Fetch options from the database. Credential rows are removed in PHP so
     // every provider key is omitted, not only the OpenAI key.
@@ -107,83 +100,46 @@ function chatbot_chatgpt_download_options_data() {
     }
     $options = chatbot_chatgpt_options_export_without_secrets( $options );
 
-    // Write options to file
-    if ($output_choice == 'json') {
-
-
-        // Write options to JSON file
-        $options_data = json_encode($options, JSON_PRETTY_PRINT);
-        if (file_put_contents($options_file, $options_data) === false) {
+    // Build the file in memory. Nothing is written to the plugin folder, so no
+    // copy is left where the web server can reach it. The browser's Save dialog
+    // chooses where the download goes.
+    if ( 'json' === $output_choice ) {
+        $file_body = wp_json_encode( $options, JSON_PRETTY_PRINT );
+        if ( false === $file_body ) {
             wp_die( esc_html__( 'Failed to write options to file.', 'chatbot-chatgpt' ) );
         }
-
-    } elseif ($output_choice == 'csv') {
-
-
-        // Open the file for writing
-        $fileHandle = fopen($options_file, 'w');
-
-        // Check if the file was opened successfully
-        if ($fileHandle === false) {
+        $mime_type = 'application/json';
+        $filename  = 'chatbot-chatgpt-options.json';
+    } else {
+        // php://temp keeps the CSV in memory and only spills to the system temp folder, never the plugin folder.
+        $stream = fopen( 'php://temp', 'r+' );
+        if ( false === $stream ) {
             wp_die( esc_html__( 'Failed to open file for writing', 'chatbot-chatgpt' ) );
         }
 
-        // Write the CSV header
         // Explicit empty $escape silences PHP 8.4+ deprecation and matches RFC 4180 / future PHP default.
-        fputcsv( $fileHandle, array( 'option_id', 'option_name', 'option_value', 'autoload' ), ',', '"', '' );
-
-        // Write each option as a CSV row
+        fputcsv( $stream, array( 'option_id', 'option_name', 'option_value', 'autoload' ), ',', '"', '' );
         foreach ( $options as $option ) {
-            fputcsv( $fileHandle, $option, ',', '"', '' );
+            fputcsv( $stream, $option, ',', '"', '' );
         }
 
-        // Close the file
-        fclose($fileHandle);
-
-    } else {
-        $class = 'notice notice-error';
-        $message = __('Invalid output choice.', 'chatbot-chatgpt');
-        chatbot_chatgpt_general_admin_notice($message);
-        return;
+        rewind( $stream );
+        $file_body = stream_get_contents( $stream );
+        fclose( $stream );
+        if ( false === $file_body ) {
+            wp_die( esc_html__( 'Failed to read options file.', 'chatbot-chatgpt' ) );
+        }
+        $mime_type = 'text/csv';
+        $filename  = 'chatbot-chatgpt-options.csv';
     }
 
-    // Check if file is readable and writable
-    if (!is_readable($options_file) || !is_writable($options_file)) {
-        $class = 'notice notice-error';
-        $message = __('Error with file permissions', 'chatbot-chatgpt');
-        chatbot_chatgpt_general_admin_notice($message);
-        return;
-    }
-
-    // Read file contents
-    $options_data = file_get_contents($options_file);
-    if ($options_data === false) {
-        wp_die( esc_html__( 'Failed to read options file.', 'chatbot-chatgpt' ) );
-    }
-
-    // Deliver the file for download
-    if ($output_choice === 'json') {
-        header('Content-Type: application/json');
-        header('Content-Disposition: attachment; filename="chatbot-chatgpt-options.json"');
-        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON output for file download, escaping would corrupt the data.
-        echo $options_data;
-    } elseif ($output_choice === 'csv') {
-        header('Content-Type: text/csv');
-        header('Content-Disposition: attachment; filename="chatbot-chatgpt-options.csv"');
-        readfile($options_file); // Directly output the CSV file content
-    } else {
-        $class = 'notice notice-error';
-        $message = __('Invalid output choice.', 'chatbot-chatgpt');
-        chatbot_chatgpt_general_admin_notice($message);
-        return;
-    }
-
-    // Delete the file after download
-    if (!wp_delete_file($options_file)) {
-        $class = 'notice notice-error';
-        $message = __('Failed to delete options file after download.', 'chatbot-chatgpt');
-        chatbot_chatgpt_general_admin_notice($message);
-    }
+    // Deliver the file as an attachment. The browser asks the admin where to save it.
+    nocache_headers();
+    header( 'Content-Type: ' . $mime_type . '; charset=utf-8' );
+    header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
+    header( 'Content-Length: ' . strlen( $file_body ) );
+    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Raw file body for download; escaping would corrupt the data.
+    echo $file_body;
     exit;
 }
 
