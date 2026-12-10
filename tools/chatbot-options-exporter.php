@@ -100,46 +100,49 @@ function chatbot_chatgpt_download_options_data() {
     }
     $options = chatbot_chatgpt_options_export_without_secrets( $options );
 
-    // Build the file in memory. Nothing is written to the plugin folder, so no
+    // Build the file in a temporary stream. Nothing is written to the plugin folder, so no
     // copy is left where the web server can reach it. The browser's Save dialog
     // chooses where the download goes.
+    // php://temp keeps the data in memory and only spills to the system temp folder, never the plugin folder.
+    $stream = fopen( 'php://temp', 'r+' );
+    if ( false === $stream ) {
+        wp_die( esc_html__( 'Failed to open file for writing', 'chatbot-chatgpt' ) );
+    }
+
     if ( 'json' === $output_choice ) {
-        $file_body = wp_json_encode( $options, JSON_PRETTY_PRINT );
-        if ( false === $file_body ) {
+        $json_data = wp_json_encode( $options, JSON_PRETTY_PRINT );
+        if ( false === $json_data ) {
+            fclose( $stream );
             wp_die( esc_html__( 'Failed to write options to file.', 'chatbot-chatgpt' ) );
         }
+        fwrite( $stream, $json_data );
         $mime_type = 'application/json';
         $filename  = 'chatbot-chatgpt-options.json';
     } else {
-        // php://temp keeps the CSV in memory and only spills to the system temp folder, never the plugin folder.
-        $stream = fopen( 'php://temp', 'r+' );
-        if ( false === $stream ) {
-            wp_die( esc_html__( 'Failed to open file for writing', 'chatbot-chatgpt' ) );
-        }
-
         // Explicit empty $escape silences PHP 8.4+ deprecation and matches RFC 4180 / future PHP default.
         fputcsv( $stream, array( 'option_id', 'option_name', 'option_value', 'autoload' ), ',', '"', '' );
         foreach ( $options as $option ) {
             fputcsv( $stream, $option, ',', '"', '' );
         }
-
-        rewind( $stream );
-        $file_body = stream_get_contents( $stream );
-        fclose( $stream );
-        if ( false === $file_body ) {
-            wp_die( esc_html__( 'Failed to read options file.', 'chatbot-chatgpt' ) );
-        }
         $mime_type = 'text/csv';
         $filename  = 'chatbot-chatgpt-options.csv';
     }
+
+    // Find the size, then rewind so the stream can be sent from the start.
+    fseek( $stream, 0, SEEK_END );
+    $file_size = ftell( $stream );
+    rewind( $stream );
 
     // Deliver the file as an attachment. The browser asks the admin where to save it.
     nocache_headers();
     header( 'Content-Type: ' . $mime_type . '; charset=utf-8' );
     header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
-    header( 'Content-Length: ' . strlen( $file_body ) );
-    // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Raw file body for download; escaping would corrupt the data.
-    echo $file_body;
+    header( 'Content-Length: ' . $file_size );
+    header( 'X-Content-Type-Options: nosniff' );
+
+    // Send the raw stream to the browser. This is JSON or CSV data, not HTML.
+    fpassthru( $stream );
+    fclose( $stream );
     exit;
 }
 

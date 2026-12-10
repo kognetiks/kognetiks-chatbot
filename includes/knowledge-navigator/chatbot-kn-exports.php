@@ -469,3 +469,32 @@ function chatbot_chatgpt_kn_remove_retired_export_options() {
     update_option( 'chatbot_chatgpt_kn_export_options_removed_v2', 'yes', false );
 }
 add_action( 'init', 'chatbot_chatgpt_kn_remove_retired_export_options', 23 );
+
+/**
+ * One-time removal of stored options that no current code reads or writes.
+ *
+ * @return void
+ */
+function chatbot_chatgpt_kn_remove_unused_options() {
+    if ( get_option( 'chatbot_chatgpt_unused_options_removed_v1', '' ) === 'yes' ) {
+        return;
+    }
+
+    $unused_options = array(
+        'chatbot_chatgpt_alternate_attribution',
+        'chatbot_chatgpt_stream_api',
+        'chatbot_chatgpt_insights_email_period',
+        'chatbot_transformer_api_enabled',
+        'chatbot_transformer_api_status',
+        'chatbot_local_server_api_enabled',
+        'chatbot_azure_openai_api_enabled',
+        'chatbot_google_top_p',
+        'chatbot_openai_api_enabled',
+    );
+
+    foreach ( $unused_options as $option_name ) {
+        delete_option( $option_name );
+    }
+    update_option( 'chatbot_chatgpt_unused_options_removed_v1', 'yes', false );
+}
+add_action( 'init', 'chatbot_chatgpt_kn_remove_unused_options', 23 );
