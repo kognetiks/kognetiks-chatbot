@@ -96,8 +96,9 @@ function drop_chatbot_chatgpt_assistants_table() {
 
     $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants';
     
-    $sql = "DROP TABLE IF EXISTS $table_name;";
-    $wpdb->query($sql);
+    // Table identifiers cannot be passed as %s placeholders; %i needs WP 6.2 and the plugin minimum is 6.0.
+    $sql = 'DROP TABLE IF EXISTS `' . esc_sql( $table_name ) . '`;';
+    $wpdb->query( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Identifier escaped above; this is a DDL statement with no values.
 
 }
 
@@ -908,13 +909,19 @@ function chatbot_chatgpt_render_manage_assistant_rows( $assistant, $model_invent
 
     echo '<tr class="kchat-assistant-overview-row ' . esc_attr( $group_class ) . '" data-assistant-row="' . esc_attr( $row_key ) . '">';
     echo '<td class="kchat-assistant-actions">';
+    /* translators: %s: assistant shortcode, for example [chatbot-chatgpt-1]. */
     echo '<button type="button" class="button button-primary button-small" onclick="updateChatgptAssistant(' . $row_id_js . '); return false;" aria-label="' . esc_attr( sprintf( __( 'Update %s', 'chatbot-chatgpt' ), $shortcode ) ) . '">' . esc_html__( 'Update', 'chatbot-chatgpt' ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $row_id_js is absint digits only.
+    /* translators: %s: assistant shortcode, for example [chatbot-chatgpt-1]. */
     echo '<button type="button" class="button button-primary button-small" onclick="deleteChatgptAssistant(' . $row_id_js . '); return false;" aria-label="' . esc_attr( sprintf( __( 'Delete %s', 'chatbot-chatgpt' ), $shortcode ) ) . '">' . esc_html__( 'Delete', 'chatbot-chatgpt' ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $row_id_js is absint digits only.
+    /* translators: %s: assistant shortcode, for example [chatbot-chatgpt-1]. */
     chatbot_chatgpt_render_assistant_details_toggle( $row_key, sprintf( __( 'Details for %s', 'chatbot-chatgpt' ), $shortcode ) );
     echo '</td>';
     echo '<td class="kchat-col-shortcode"><code>' . esc_html( $shortcode ) . '</code> ';
+    /* translators: %s: assistant shortcode, for example [chatbot-chatgpt-1]. */
     echo '<button type="button" class="button button-small" onclick="copyToClipboard(\'' . esc_js( $shortcode ) . '\'); return false;" aria-label="' . esc_attr( sprintf( __( 'Copy shortcode %s', 'chatbot-chatgpt' ), $shortcode ) ) . '">' . esc_html__( 'Copy', 'chatbot-chatgpt' ) . '</button></td>';
+    /* translators: %s: assistant shortcode, for example [chatbot-chatgpt-1]. */
     echo '<td class="kchat-col-assistant-id"><input type="text" name="assistant_id_' . esc_attr( $row_key ) . '" id="' . esc_attr( chatbot_chatgpt_assistant_control_id( 'assistant_id_' . $row_key ) ) . '" value="' . esc_attr( $assistant->assistant_id ) . '" aria-label="' . esc_attr( sprintf( __( 'Assistant ID for %s', 'chatbot-chatgpt' ), $shortcode ) ) . '"></td>';
+    /* translators: %s: assistant shortcode, for example [chatbot-chatgpt-1]. */
     echo '<td class="kchat-col-common-name"><input type="text" name="common_name_' . esc_attr( $row_key ) . '" id="' . esc_attr( chatbot_chatgpt_assistant_control_id( 'common_name_' . $row_key ) ) . '" value="' . esc_attr( $assistant->common_name ) . '" aria-label="' . esc_attr( sprintf( __( 'Common Name for %s', 'chatbot-chatgpt' ), $shortcode ) ) . '"></td>';
     echo '</tr>';
 
