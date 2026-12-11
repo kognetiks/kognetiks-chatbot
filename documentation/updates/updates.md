@@ -1,5 +1,9 @@
 # Past Updates
 
+## What's new in Version 2.6.4 - Released TBD
+
+* **TBD**: TBD
+
 ## What's new in Version 2.6.3 - Released 2026-12-11
 
 ### Improvements
