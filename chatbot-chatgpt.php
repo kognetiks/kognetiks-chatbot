@@ -378,7 +378,7 @@ function chatbot_chatgpt_insights_period_filter_handler() {
             : 'Today';
         // Store in a transient or option, or pass as needed
         set_transient('chatbot_chatgpt_selected_period', $selected_period, 60*5);
-        wp_redirect(admin_url('admin.php?page=chatbot-chatgpt&tab=insights'));
+        wp_safe_redirect(admin_url('admin.php?page=chatbot-chatgpt&tab=insights'));
         exit;
     }
 }

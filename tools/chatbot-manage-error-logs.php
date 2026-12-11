@@ -287,7 +287,7 @@ function handle_log_actions() {
                     wp_die('Failed to delete file. Please check file permissions or if the file is in use.');
                 }
                 
-                wp_redirect(admin_url('admin.php?page=chatbot-chatgpt&tab=tools&deleted=1')); // Redirect with success message
+                wp_safe_redirect(admin_url('admin.php?page=chatbot-chatgpt&tab=tools&deleted=1')); // Redirect with success message
                 exit;
             } else {
                 wp_die('File not found');
@@ -337,7 +337,7 @@ function handle_log_actions() {
                 $redirect_url .= '&failed=' . $failed_count;
             }
             
-            wp_redirect($redirect_url);
+            wp_safe_redirect($redirect_url);
             exit;
             break;
 
@@ -372,7 +372,7 @@ function handle_log_actions() {
                 $redirect_url .= '&files_fixed=' . $files_fixed;
             }
             
-            wp_redirect($redirect_url);
+            wp_safe_redirect($redirect_url);
             exit;
             break;
 
