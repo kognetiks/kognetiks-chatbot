@@ -50,7 +50,7 @@ function chatbot_chatgpt_get_local_assistant_name( $assistant_id_lookup ) {
 
     global $wpdb;
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
     $name       = $wpdb->get_var(
         $wpdb->prepare(
             "SELECT common_name FROM $table_name WHERE assistant_id = %s LIMIT 1",

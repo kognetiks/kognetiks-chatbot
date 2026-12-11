@@ -7,7 +7,8 @@
 
 # Datasource local storage ignored files
 .vscode
-.cursor/
+.claude
+.cursor
 .snyk
 # .snykignore should be committed to help with Snyk bundle size
 # .snykignore
@@ -23,6 +24,7 @@ package.json
 # package.json
 /test-harness/
 /tests/
+.pcpignore
 
 # Ignore internal folders and files
 /z-internal/

@@ -639,7 +639,7 @@ function transformer_model_sentential_context_fetch_wordpress_content($input = n
     $all_words = $words;
 
     // Step 2 - Query the TF-IDF table for the highest-scoring words
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_knowledge_base_tfidf';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_knowledge_base_tfidf' );
     $limit = intval(esc_attr(get_option('chatbot_transformer_model_word_content_window_size', 3)));
 
     $results = [];

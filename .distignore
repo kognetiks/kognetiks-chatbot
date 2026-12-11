@@ -10,8 +10,8 @@ wordfence-vendor.txt
 .github
 .idea
 .vscode
+.claude
 .cursor
-.cursor/**
 /debug/
 /test-harness/
 /tests/

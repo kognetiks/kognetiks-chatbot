@@ -33,7 +33,7 @@ function chatbot_chatgpt_privacy_log_table() {
  */
 function chatbot_chatgpt_privacy_log_table_exists() {
     global $wpdb;
-    $table = chatbot_chatgpt_privacy_log_table();
+    $table = esc_sql( chatbot_chatgpt_privacy_log_table() );
     if ( $table === '' || ! isset( $wpdb ) || ! method_exists( $wpdb, 'get_var' ) ) {
         return false;
     }
@@ -75,7 +75,7 @@ function chatbot_chatgpt_privacy_export_conversations( $email_address, $page = 1
     $page = max( 1, (int) $page );
     $per_page = 20;
     $offset = ( $page - 1 ) * $per_page;
-    $table = chatbot_chatgpt_privacy_log_table();
+    $table = esc_sql( chatbot_chatgpt_privacy_log_table() );
 
     $rows = $wpdb->get_results(
         $wpdb->prepare(
@@ -171,7 +171,7 @@ function chatbot_chatgpt_privacy_erase_conversations( $email_address, $page = 1 
     }
 
     global $wpdb;
-    $table = chatbot_chatgpt_privacy_log_table();
+    $table = esc_sql( chatbot_chatgpt_privacy_log_table() );
     $deleted = $wpdb->query(
         $wpdb->prepare(
             "DELETE FROM {$table} WHERE user_id = %s LIMIT %d",

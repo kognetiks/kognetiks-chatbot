@@ -27,6 +27,12 @@ function kn_acquire_words($Content, $action = 'add') {
     
     // Clean and tokenize the content
     $words = str_word_count(strtolower($Content), 1);
+
+    // Drop single characters and punctuation-only tokens such as "-" and "--"
+    $words = array_values(array_filter($words, static function ($word) {
+        return strlen($word) > 1 && preg_match('/[a-z]/', $word) === 1;
+    }));
+
     $word_count = count($words);
     
     if ($action === 'add') {

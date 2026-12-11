@@ -6,7 +6,18 @@
 
 ---
 
-= 2.6.2 - Released 2026-11-27 =
+= 2.6.3 - Released 2026-12-11 =
+
+### Improvements
+* **Assistants**: Assistant IDs and Prompt IDs are no longer required.
+* **Assistants tab**: Rows alternate between light blue-grey and white bars to make each assistant's data easier to tell apart.
+* **File search answers**: Citation markers are removed from replies. The source document names are listed once at the end of the reply.
+
+### Bug Fixes
+* **ChatGPT Assistants**: Bridge and local notices are no longer shown for ChatGPT Assistants.
+* **Response text**: Spacing before punctuation at the end of a line is tidied.
+
+= 2.6.2 - Released 2026-11-26 =
 
 ### Bug Fixes
 * **Version history**: The version history was missing the 2.6.1 release. It is now included.

@@ -3,12 +3,11 @@
  * Plugin Name: Kognetiks Chatbot
  * Plugin URI:  https://github.com/kognetiks/kognetiks-chatbot
  * Description: This simple plugin adds an AI powered chatbot to your WordPress website.
- * Version:     2.6.2
+ * Version:     2.6.3
  * Author:      Kognetiks.com
  * Author URI:  https://www.kognetiks.com
  * Text Domain: chatbot-chatgpt
  * Domain Path: /languages
- * Network: true
  * Requires at least: 6.0
  * Requires PHP: 8.0
  * License:     GPLv3 or later
@@ -28,7 +27,7 @@
  * along with Kognetiks Chatbot. If not, see https://www.gnu.org/licenses/gpl-3.0.html.
  * 
  * @package chatbot-chatgpt
- * @version 2.6.2
+ * @version 2.6.3
  * @author Kognetiks.com
  */
 
@@ -95,7 +94,7 @@ ob_start();
 
 // Plugin version
 global $chatbot_chatgpt_plugin_version;
-$chatbot_chatgpt_plugin_version = '2.6.2';
+$chatbot_chatgpt_plugin_version = '2.6.3';
 
 // Plugin directory path
 global $chatbot_chatgpt_plugin_dir_path;
@@ -379,7 +378,7 @@ function chatbot_chatgpt_insights_period_filter_handler() {
             : 'Today';
         // Store in a transient or option, or pass as needed
         set_transient('chatbot_chatgpt_selected_period', $selected_period, 60*5);
-        wp_redirect(admin_url('admin.php?page=chatbot-chatgpt&tab=insights'));
+        wp_safe_redirect(admin_url('admin.php?page=chatbot-chatgpt&tab=insights'));
         exit;
     }
 }
@@ -452,7 +451,7 @@ $chatbot_platforms = array(
     'NVIDIA'       => array(
         'option'        => 'chatbot_nvidia_api_enabled',
         'model_option'  => 'chatbot_nvidia_model_choice',
-        'default_model' => 'nvidia/llama-3.1-nemotron-51b-instruct',
+        'default_model' => chatbot_nvidia_default_model(),
     ),
     'Anthropic'    => array(
         'option'        => 'chatbot_anthropic_api_enabled',
@@ -1110,7 +1109,7 @@ function chatbot_chatgpt_process_queued_message($message_data) {
 
             $api_key = esc_attr(get_option('chatbot_nvidia_api_key'));
             $api_key = chatbot_chatgpt_decrypt_api_key($api_key);
-            $model = esc_attr(get_option('chatbot_nvidia_model_choice', 'nvidia/llama-3.1-nemotron-51b-instruct'));
+            $model = esc_attr(get_option('chatbot_nvidia_model_choice', chatbot_nvidia_default_model()));
             break;
 
         case 'Anthropic':
@@ -1235,6 +1234,8 @@ function chatbot_chatgpt_process_queued_message($message_data) {
 
     // Assistants / prompts / agents are only implemented for OpenAI, Azure, and Mistral.
     // The assistants-table row ID is not part of this decision.
+    // A trusted row supplies the assistant path for an unprefixed external ID - ver 2.6.3.
+    $use_assistant_id = chatbot_chatgpt_row_backed_use_assistant_id( $use_assistant_id, $assistant_id, $responses_row_id );
     $use_assistant_id = chatbot_chatgpt_use_assistant_id_for_platform( $chatbot_ai_platform_choice, $use_assistant_id );
 
     if ( $queue_identity_locked ) {
@@ -1253,7 +1254,7 @@ function chatbot_chatgpt_process_queued_message($message_data) {
 
     $queue_use_responses_v2 = is_string( $queue_v2_scope )
         && '' !== $queue_v2_scope
-        && chatbot_chatgpt_routes_openai_responses( $chatbot_ai_platform_choice, $use_assistant_id, $assistant_id );
+        && chatbot_chatgpt_routes_openai_responses( $chatbot_ai_platform_choice, $use_assistant_id, $assistant_id, $responses_row_id );
 
     // Other providers still log the v1 thread before the call. OpenAI
     // Responses logs the id acquired for this queued request.
@@ -1265,7 +1266,7 @@ function chatbot_chatgpt_process_queued_message($message_data) {
 
     // Process the message based on platform and use_assistant_id - Ver 2.3.6   
     // Check if we should use assistant_id or regular API
-    if ( chatbot_chatgpt_routes_openai_responses( $chatbot_ai_platform_choice, $use_assistant_id, $assistant_id ) ) {
+    if ( chatbot_chatgpt_routes_openai_responses( $chatbot_ai_platform_choice, $use_assistant_id, $assistant_id, $responses_row_id ) ) {
         
         // DIAG - Diagnostics - Ver 2.4.5
         // back_trace('NOTICE', 'Using Responses API for Assistant/Prompt ID - Ver 2.4.8');
@@ -1553,7 +1554,7 @@ function chatbot_chatgpt_send_message() {
         case 'NVIDIA':
 
             $api_key = esc_attr(get_option('chatbot_nvidia_api_key'));
-            $model = esc_attr(get_option('chatbot_nvidia_model_choice', 'nvidia/llama-3.1-nemotron-51b-instruct'));
+            $model = esc_attr(get_option('chatbot_nvidia_model_choice', chatbot_nvidia_default_model()));
             // Decrypt the API key - Ver 2.2.6
             $api_key = chatbot_chatgpt_decrypt_api_key($api_key);
             $kchat_settings['chatbot_chatgpt_model'] = $model;
@@ -1772,6 +1773,11 @@ function chatbot_chatgpt_send_message() {
     }
     $responses_row_id = chatbot_chatgpt_responses_row_id_from_decision( $row_decision );
 
+    // A trusted assistants-table row makes this an assistant request, even when
+    // its external ID has no asst_ or pmpt_ prefix. Platform guard applies again.
+    $use_assistant_id = chatbot_chatgpt_row_backed_use_assistant_id( $use_assistant_id, $assistant_id, $responses_row_id );
+    $use_assistant_id = chatbot_chatgpt_use_assistant_id_for_platform( $chatbot_ai_platform_choice, $use_assistant_id );
+
     // OpenAI Responses keeps a stored canonical row when the posted field is
     // omitted. The same positive id is passed into instruction, model, and
     // vector-store resolution. Other platforms do not use this scope.
@@ -1780,7 +1786,7 @@ function chatbot_chatgpt_send_message() {
     if ( 'OpenAI' === $chatbot_ai_platform_choice
         && 'Yes' === $use_assistant_id
         && function_exists( 'chatbot_chatgpt_routes_openai_responses' )
-        && chatbot_chatgpt_routes_openai_responses( $chatbot_ai_platform_choice, $use_assistant_id, $assistant_id ) ) {
+        && chatbot_chatgpt_routes_openai_responses( $chatbot_ai_platform_choice, $use_assistant_id, $assistant_id, $responses_row_id ) ) {
         $v2_scope_decision = chatbot_chatgpt_conversation_v2_request_scope( $row_decision, $server_row_raw, $server_row_present, $assistant_id, 'get_chatbot_chatgpt_assistant_by_key' );
         if ( 'ok' !== $v2_scope_decision['result'] ) {
             $scope_error = ( isset( $v2_scope_decision['error'] ) && is_string( $v2_scope_decision['error'] ) && '' !== $v2_scope_decision['error'] )
@@ -1927,7 +1933,7 @@ function chatbot_chatgpt_send_message() {
         if ($chatbot_ai_platform_choice == 'OpenAI') {
 
             // Former Assistants (asst_) and hosted Prompts (pmpt_) both use Responses.
-            if ( chatbot_chatgpt_routes_openai_responses( $chatbot_ai_platform_choice, $use_assistant_id, $assistant_id ) ) {
+            if ( chatbot_chatgpt_routes_openai_responses( $chatbot_ai_platform_choice, $use_assistant_id, $assistant_id, $responses_row_id ) ) {
 
                 $responses_v2_request = null;
                 $response = chatbot_chatgpt_custom_pmpt_call_api($api_key, $message, $assistant_id, '', $session_id, $user_id, $page_id, $client_message_id, $responses_row_id, $openai_instruction_alias, $responses_v2_scope, $responses_v2_request);
@@ -2021,7 +2027,7 @@ function chatbot_chatgpt_send_message() {
             
             // Send success response. OpenAI Responses keeps the message string and
             // adds the conversation id and generation this request sent.
-            if ( is_string( $responses_v2_scope ) && chatbot_chatgpt_routes_openai_responses( $chatbot_ai_platform_choice, $use_assistant_id, $assistant_id ) ) {
+            if ( is_string( $responses_v2_scope ) && chatbot_chatgpt_routes_openai_responses( $chatbot_ai_platform_choice, $use_assistant_id, $assistant_id, $responses_row_id ) ) {
                 wp_send_json_success(
                     array(
                         'message'                  => $response,

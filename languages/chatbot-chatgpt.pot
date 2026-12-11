@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Kognetiks Chatbot 2.6.1\n"
+"Project-Id-Version: Kognetiks Chatbot 2.6.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/chatbot-chatgpt\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-12T22:35:24+01:00\n"
+"POT-Creation-Date: 2026-12-11T22:17:13+01:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: chatbot-chatgpt\n"
@@ -53,79 +53,99 @@ msgstr ""
 msgid "Failed to fetch file content (HTTP %1$s): %2$s"
 msgstr ""
 
-#: includes/chatbot-call-openai-api-responses.php:719
-msgid "Error: Missing OpenAI API key."
-msgstr ""
-
-#: includes/chatbot-call-openai-api-responses.php:724
-msgid "Error: Missing OpenAI Prompt ID (pmpt_...) or Assistant ID (asst_...). Store the ID in GPT Assistants and copy important instructions into Additional Instructions."
-msgstr ""
-
-#: includes/chatbot-call-openai-api-responses.php:729
-msgid "Error: Empty message."
-msgstr ""
-
-#: includes/chatbot-call-openai-api-responses.php:740
-#: includes/chatbot-call-openai-api-responses.php:769
-#: includes/chatbot-call-openai-api-responses.php:773
-msgid "Error: Unauthorized access to conversation."
-msgstr ""
-
-#: includes/chatbot-call-openai-api-responses.php:746
-msgid "Error: Conversation is busy. Please retry."
+#. translators: %s: comma-separated list of source document file names.
+#: includes/chatbot-call-openai-api-responses.php:289
+#, php-format
+msgid "Sources: %s"
 msgstr ""
 
 #: includes/chatbot-call-openai-api-responses.php:789
-msgid "Conversation create failed."
+msgid "Error: Missing OpenAI API key."
 msgstr ""
 
 #: includes/chatbot-call-openai-api-responses.php:794
-#: includes/utilities/chatbot-conversation-keys.php:726
-#: includes/utilities/chatbot-conversation-keys.php:1840
+msgid "Error: Missing OpenAI Prompt ID (pmpt_...) or Assistant ID (asst_...). Store the ID in GPT Assistants and copy important instructions into Additional Instructions."
+msgstr ""
+
+#: includes/chatbot-call-openai-api-responses.php:799
+msgid "Error: Empty message."
+msgstr ""
+
+#: includes/chatbot-call-openai-api-responses.php:810
+#: includes/chatbot-call-openai-api-responses.php:839
+#: includes/chatbot-call-openai-api-responses.php:843
+msgid "Error: Unauthorized access to conversation."
+msgstr ""
+
+#: includes/chatbot-call-openai-api-responses.php:816
+msgid "Error: Conversation is busy. Please retry."
+msgstr ""
+
+#: includes/chatbot-call-openai-api-responses.php:859
+msgid "Conversation create failed."
+msgstr ""
+
+#: includes/chatbot-call-openai-api-responses.php:864
+#: includes/utilities/chatbot-conversation-keys.php:957
+#: includes/utilities/chatbot-conversation-keys.php:2123
 msgid "Conversation created but missing ID."
 msgstr ""
 
-#: includes/chatbot-call-openai-api-responses.php:802
+#: includes/chatbot-call-openai-api-responses.php:872
 msgid "Error: Conversation isolation is unavailable."
 msgstr ""
 
 #. translators: %s: API error message
-#: includes/chatbot-call-openai-api-responses.php:817
-#: includes/chatbot-call-openai-api-responses.php:971
-#: includes/chatbot-call-openai-api-responses.php:1014
+#: includes/chatbot-call-openai-api-responses.php:887
+#: includes/chatbot-call-openai-api-responses.php:1041
+#: includes/chatbot-call-openai-api-responses.php:1084
 #, php-format
 msgid "Error: %s"
 msgstr ""
 
-#: includes/chatbot-call-openai-api-responses.php:875
+#: includes/chatbot-call-openai-api-responses.php:945
 msgid "Error: Could not read the uploaded text content. Please re-upload as PDF or try uploading again."
 msgstr ""
 
-#: includes/chatbot-call-openai-api-responses.php:947
+#: includes/chatbot-call-openai-api-responses.php:1017
 msgid "Error: Missing model. Set a ChatGPT model in Settings before using Local mode or an Assistant ID (asst_...)."
 msgstr ""
 
-#: includes/chatbot-call-openai-api-responses.php:957
+#: includes/chatbot-call-openai-api-responses.php:1027
 msgid "Error: Conversation could not be stored."
 msgstr ""
 
-#: includes/chatbot-call-openai-api-responses.php:1001
+#: includes/chatbot-call-openai-api-responses.php:1071
 msgid "OpenAI error."
 msgstr ""
 
-#: includes/chatbot-call-openai-api-responses.php:1051
+#: includes/chatbot-call-openai-api-responses.php:1121
 msgid "Error: This Prompt triggered tool calls. Update the Prompt to disable tools for this chat endpoint, or implement a tool-call orchestration loop for Responses."
 msgstr ""
 
-#: includes/chatbot-call-openai-api-responses.php:1054
+#: includes/chatbot-call-openai-api-responses.php:1124
 msgid "Error: Empty response from OpenAI."
 msgstr ""
 
-#: includes/insights/automated-emails.php:1101
+#: includes/insights/automated-emails.php:1104
 msgid "Once Monthly"
 msgstr ""
 
-#: includes/markov-chain/chatbot-markov-chain-scheduler.php:139
+#: includes/knowledge-navigator/chatbot-kn-analysis.php:52
+#: includes/settings/chatbot-settings-reporting.php:1269
+#: includes/settings/chatbot-settings-reporting.php:1286
+#: includes/settings/chatbot-settings-reporting.php:1303
+#: tools/chatbot-manage-error-logs.php:231
+#: tools/chatbot-options-exporter.php:69
+#: widgets/chatbot-manage-widget-logs.php:137
+msgid "You do not have sufficient permissions to access this page."
+msgstr ""
+
+#: includes/knowledge-navigator/chatbot-kn-analysis.php:62
+msgid "File not found."
+msgstr ""
+
+#: includes/markov-chain/chatbot-markov-chain-scheduler.php:141
 msgid "Once Weekly"
 msgstr ""
 
@@ -168,19 +188,19 @@ msgid "<b>Note:</b> OpenAI’s Assistants API was sunset on 26 August 2026. This
 msgstr ""
 
 #: includes/settings/chatbot-settings-api-openai-assistants.php:364
-#: includes/utilities/chatbot-assistants.php:935
-#: includes/utilities/chatbot-assistants.php:1119
+#: includes/utilities/chatbot-assistants.php:954
+#: includes/utilities/chatbot-assistants.php:1144
 msgid "Common Name"
 msgstr ""
 
 #: includes/settings/chatbot-settings-api-openai-assistants.php:365
-#: includes/utilities/chatbot-assistants.php:866
+#: includes/utilities/chatbot-assistants.php:873
 msgid "Additional Instructions"
 msgstr ""
 
 #: includes/settings/chatbot-settings-api-openai-assistants.php:366
-#: includes/utilities/chatbot-assistants.php:873
-#: includes/utilities/chatbot-assistants.php:1084
+#: includes/utilities/chatbot-assistants.php:880
+#: includes/utilities/chatbot-assistants.php:1109
 msgid "Vector Store ID"
 msgstr ""
 
@@ -241,19 +261,10 @@ msgstr ""
 msgid "Deactivate"
 msgstr ""
 
-#: includes/settings/chatbot-settings-reporting.php:1269
-#: includes/settings/chatbot-settings-reporting.php:1286
-#: includes/settings/chatbot-settings-reporting.php:1303
-#: tools/chatbot-manage-error-logs.php:231
-#: tools/chatbot-options-exporter.php:24
-#: widgets/chatbot-manage-widget-logs.php:137
-msgid "You do not have sufficient permissions to access this page."
-msgstr ""
-
 #: includes/settings/chatbot-settings-reporting.php:1274
 #: includes/settings/chatbot-settings-reporting.php:1291
 #: includes/settings/chatbot-settings-reporting.php:1308
-#: tools/chatbot-options-exporter.php:29
+#: tools/chatbot-options-exporter.php:74
 msgid "Security check failed. Please refresh the page and try again."
 msgstr ""
 
@@ -267,161 +278,159 @@ msgstr ""
 msgid "Error reading table: %s"
 msgstr ""
 
-#: includes/settings/chatbot-settings-reporting.php:1370
+#: includes/settings/chatbot-settings-reporting.php:1360
 msgid "Error opening file for writing. Please try again."
 msgstr ""
 
-#: includes/settings/chatbot-settings-reporting.php:1382
+#: includes/settings/chatbot-settings-reporting.php:1373
 msgid "Chatbot No data in the file. Please enable conversation logging if currently off."
 msgstr ""
 
-#. translators: %s: file path
-#: includes/settings/chatbot-settings-reporting.php:1404
-#, php-format
-msgid "File not found: %s"
-msgstr ""
-
-#: includes/settings/chatbot-settings-reporting.php:1423
+#: includes/settings/chatbot-settings-reporting.php:1392
 msgid "Error reading file"
 msgstr ""
 
-#: includes/settings/chatbot-settings-transformers.php:37
+#: includes/settings/chatbot-settings-transformers.php:40
 msgid "Once Monthly (approx. 30 days)"
 msgstr ""
 
-#: includes/settings/chatbot-settings-transformers.php:187
+#: includes/settings/chatbot-settings-transformers.php:194
 msgid "Background lexical rebuild worker"
 msgstr ""
 
 #. translators: 1: heartbeat time, 2: worker step
-#: includes/settings/chatbot-settings-transformers.php:193
+#: includes/settings/chatbot-settings-transformers.php:200
 #, php-format
 msgid "Last heartbeat: %1$s (%2$s)"
 msgstr ""
 
 #. translators: 1: pipeline stage, 2: offset, 3: document count, 4: row count
-#: includes/settings/chatbot-settings-transformers.php:207
+#: includes/settings/chatbot-settings-transformers.php:214
 #, php-format
 msgid "Pipeline: stage=%1$s offset=%2$s N_docs=%3$s / rows=%4$s"
 msgstr ""
 
-#: includes/settings/chatbot-settings-transformers.php:217
+#: includes/settings/chatbot-settings-transformers.php:224
 msgid "No worker heartbeat captured yet — the queue may still be waiting for WP-Cron or the first PHP slice."
 msgstr ""
 
-#: includes/settings/chatbot-settings-transformers.php:219
+#: includes/settings/chatbot-settings-transformers.php:226
 msgid "A rebuild appears pending, but activity details are unavailable. Check the plugin error log for [LCM][rebuild] lines."
 msgstr ""
 
-#: includes/settings/chatbot-settings-transformers.php:223
+#: includes/settings/chatbot-settings-transformers.php:230
 msgid "No heartbeat for several minutes — the worker may have been killed by Apache/FastCGI (idle timeout ~30s on MAMP), or PHP ran out of memory. Use “Run One Rebuild Step Now” after waiting for the lock, clear the stalled job if needed, then check Apache / PHP / chatbot error logs."
 msgstr ""
 
-#: includes/settings/chatbot-settings-transformers.php:225
+#: includes/settings/chatbot-settings-transformers.php:232
 msgid "Still no first heartbeat — WP-Cron may not be firing locally. Load the front-end once or click “Run One Rebuild Step Now”."
 msgstr ""
 
-#: includes/settings/chatbot-settings-transformers.php:227
+#: includes/settings/chatbot-settings-transformers.php:234
 msgid "As long as the heartbeat time advances when you refresh this screen, work is progressing."
 msgstr ""
 
-#: includes/settings/chatbot-settings-transformers.php:242
+#: includes/settings/chatbot-settings-transformers.php:249
 msgid "Automate full PMI + IDF lexical cache rebuilds on a schedule (same rebuild as the button, via WP-Cron). Large sites should rely on this or the button’s background queue instead of waiting on a long browser request."
 msgstr ""
 
-#: includes/settings/chatbot-settings-transformers.php:273
+#: includes/settings/chatbot-settings-transformers.php:280
 msgid "In progress"
 msgstr ""
 
-#: includes/settings/chatbot-settings-transformers.php:275
+#: includes/settings/chatbot-settings-transformers.php:282
 msgid "Success"
 msgstr ""
 
-#: includes/settings/chatbot-settings-transformers.php:277
-#: includes/settings/chatbot-settings-transformers.php:297
+#: includes/settings/chatbot-settings-transformers.php:284
+#: includes/settings/chatbot-settings-transformers.php:304
 msgid "Failed"
 msgstr ""
 
-#: includes/settings/chatbot-settings-transformers.php:282
+#: includes/settings/chatbot-settings-transformers.php:289
 msgid "Saved schedule"
 msgstr ""
 
-#: includes/settings/chatbot-settings-transformers.php:283
+#: includes/settings/chatbot-settings-transformers.php:290
 msgid "Next recurring rebuild (WP-Cron)"
 msgstr ""
 
-#: includes/settings/chatbot-settings-transformers.php:284
+#: includes/settings/chatbot-settings-transformers.php:291
 msgid "Not scheduled"
 msgstr ""
 
-#: includes/settings/chatbot-settings-transformers.php:285
+#: includes/settings/chatbot-settings-transformers.php:292
 msgid "Next one-off rebuild (if queued)"
 msgstr ""
 
-#: includes/settings/chatbot-settings-transformers.php:286
+#: includes/settings/chatbot-settings-transformers.php:293
 msgid "None"
 msgstr ""
 
-#: includes/settings/chatbot-settings-transformers.php:287
+#: includes/settings/chatbot-settings-transformers.php:294
 msgid "Last completed rebuild job"
 msgstr ""
 
-#: includes/settings/chatbot-settings-transformers.php:293
+#: includes/settings/chatbot-settings-transformers.php:300
 msgid "No completed rebuild job recorded yet."
 msgstr ""
 
-#: includes/settings/chatbot-settings-transformers.php:298
+#: includes/settings/chatbot-settings-transformers.php:305
 msgid "Last failure reason"
 msgstr ""
 
-#: includes/settings/chatbot-settings-transformers.php:301
+#: includes/settings/chatbot-settings-transformers.php:308
 msgid "A rebuild is currently queued/running. The “Success/Failed” status shown above reflects the last completed job, not the current run."
 msgstr ""
 
-#: includes/settings/chatbot-settings-transformers.php:323
+#: includes/settings/chatbot-settings-transformers.php:330
 msgid "Never"
 msgstr ""
 
-#: includes/settings/chatbot-settings-transformers.php:324
+#: includes/settings/chatbot-settings-transformers.php:331
 msgid "Now (one rebuild, then reset to Never)"
 msgstr ""
 
-#: includes/settings/chatbot-settings-transformers.php:325
+#: includes/settings/chatbot-settings-transformers.php:332
 msgid "Daily"
 msgstr ""
 
-#: includes/settings/chatbot-settings-transformers.php:326
+#: includes/settings/chatbot-settings-transformers.php:333
 msgid "Weekly"
 msgstr ""
 
-#: includes/settings/chatbot-settings-transformers.php:327
+#: includes/settings/chatbot-settings-transformers.php:334
 msgid "Monthly"
 msgstr ""
 
-#: includes/settings/chatbot-settings-transformers.php:335
+#: includes/settings/chatbot-settings-transformers.php:342
 msgid "Never removes only recurring jobs; one-off rebuilds already queued are left intact. Logs use prefix [LCM][rebuild] with context=wp_cron."
 msgstr ""
 
-#: includes/settings/chatbot-settings-transformers.php:535
+#: includes/settings/chatbot-settings-transformers.php:546
 msgid "Rebuilds the PMI embeddings cache and the optional LCM local IDF file (same corpus version). On large sites the request may schedule a background WP-Cron job instead of finishing in the browser (see notices after clicking). For predictable automation, use Lexical Cache Rebuild Schedule below."
 msgstr ""
 
-#: includes/settings/chatbot-settings-transformers.php:574
+#: includes/settings/chatbot-settings-transformers.php:585
 msgid "Soft time budget (seconds) for one Lexical Context Model request. Increase if long answers are cut short (budget fallback). Default 20. Filter chatbot_lcm_max_runtime_seconds can still override."
 msgstr ""
 
-#: includes/settings/chatbot-settings-transformers.php:948
+#: includes/settings/chatbot-settings-transformers.php:959
 msgid "Lexical Cache Rebuild Schedule (WP-Cron)"
 msgstr ""
 
-#: includes/settings/chatbot-settings-transformers.php:955
+#: includes/settings/chatbot-settings-transformers.php:966
 msgid "Lexical Cache Rebuild Schedule"
 msgstr ""
 
-#: includes/settings/chatbot-settings-transformers.php:1101
-#: includes/settings/chatbot-settings-transformers.php:1159
-#: includes/settings/chatbot-settings-transformers.php:1187
+#: includes/settings/chatbot-settings-transformers.php:1112
+#: includes/settings/chatbot-settings-transformers.php:1170
+#: includes/settings/chatbot-settings-transformers.php:1198
 msgid "You do not have permission to perform this action."
+msgstr ""
+
+#: includes/utilities/chatbot-api-endpoints.php:177
+msgid "That base URL was not saved. Use an https address. http is allowed only for localhost, 127.0.0.1, or ::1. A username, password, or empty host is not allowed."
 msgstr ""
 
 #: includes/utilities/chatbot-assistant-row-id.php:85
@@ -429,235 +438,244 @@ msgid "This chatbot configuration is unavailable."
 msgstr ""
 
 #. translators: %s: comma-separated tokens that are not vs_ IDs
-#: includes/utilities/chatbot-assistants.php:491
+#: includes/utilities/chatbot-assistants.php:492
 #, php-format
 msgid "These vector store entries are not valid vs_ IDs: %s. The assistant was not changed. Use IDs such as vs_abc123, separated by commas. This check does not confirm that a store exists."
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:513
+#: includes/utilities/chatbot-assistants.php:514
 msgid "The vector store list is not valid. The assistant was not changed."
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:524
+#: includes/utilities/chatbot-assistants.php:525
 msgid "The vector store list is too long. The assistant was not changed."
 msgstr ""
 
 #. translators: %s: current ChatGPT Model Default identifier
-#: includes/utilities/chatbot-assistants.php:634
+#: includes/utilities/chatbot-assistants.php:635
 #, php-format
 msgid "Use ChatGPT Model Default (currently: %s)"
 msgstr ""
 
 #. translators: %s: saved model identifier
-#: includes/utilities/chatbot-assistants.php:642
+#: includes/utilities/chatbot-assistants.php:643
 #, php-format
 msgid "%s (saved model, not in the current list)"
 msgstr ""
 
 #. translators: %s: saved model identifier
-#: includes/utilities/chatbot-assistants.php:647
+#: includes/utilities/chatbot-assistants.php:648
 #, php-format
 msgid "%s (saved model, not verified)"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:661
+#: includes/utilities/chatbot-assistants.php:662
 msgid "This saved model is not in the current OpenAI model list. It stays selected until you choose a different model."
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:663
+#: includes/utilities/chatbot-assistants.php:664
 msgid "This saved model could not be verified because the OpenAI model list is unavailable. It stays selected until you choose Use ChatGPT Model Default."
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:743
+#: includes/utilities/chatbot-assistants.php:750
 msgid "Details"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:816
-#: includes/utilities/chatbot-assistants.php:931
+#: includes/utilities/chatbot-assistants.php:823
+#: includes/utilities/chatbot-assistants.php:950
 msgid "Details for a new assistant"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:820
+#: includes/utilities/chatbot-assistants.php:827
 msgid "(no common name)"
 msgstr ""
 
 #. translators: 1: shortcode such as [chatbot-1], 2: common name
-#: includes/utilities/chatbot-assistants.php:823
+#: includes/utilities/chatbot-assistants.php:830
 #, php-format
 msgid "Details for %1$s — %2$s"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:837
+#: includes/utilities/chatbot-assistants.php:844
 msgid "Dismiss this notice."
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:841
+#: includes/utilities/chatbot-assistants.php:848
 msgid "Assistant ID and Common Name, in the row above, are required when you click Add New Assistant. Fill those in, then review the settings below, before adding the assistant."
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:843
+#: includes/utilities/chatbot-assistants.php:850
 msgid "Assistant ID and Common Name stay in the overview row. Closing Details keeps unsaved values in this section."
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:846
+#: includes/utilities/chatbot-assistants.php:853
 msgid "Appearance"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:848
+#: includes/utilities/chatbot-assistants.php:855
 msgid "Style"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:849
+#: includes/utilities/chatbot-assistants.php:856
 msgid "Audience"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:850
+#: includes/utilities/chatbot-assistants.php:857
 msgid "Voice"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:851
+#: includes/utilities/chatbot-assistants.php:858
 msgid "Allow File Uploads"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:852
+#: includes/utilities/chatbot-assistants.php:859
 msgid "Allow Transcript Downloads"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:853
+#: includes/utilities/chatbot-assistants.php:860
 msgid "Show Assistant Name"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:856
+#: includes/utilities/chatbot-assistants.php:863
 msgid "Model"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:861
+#: includes/utilities/chatbot-assistants.php:868
 msgid "Messages"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:863
+#: includes/utilities/chatbot-assistants.php:870
 msgid "Initial Greeting"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:864
+#: includes/utilities/chatbot-assistants.php:871
 msgid "Subsequent Greeting"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:865
+#: includes/utilities/chatbot-assistants.php:872
 msgid "Placeholder Prompt"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:869
+#: includes/utilities/chatbot-assistants.php:876
 msgid "Knowledge"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:902
+#. translators: %s: assistant shortcode, for example [chatbot-chatgpt-1].
+#: includes/utilities/chatbot-assistants.php:913
 #, php-format
 msgid "Update %s"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:902
+#. translators: %s: assistant shortcode, for example [chatbot-chatgpt-1].
+#: includes/utilities/chatbot-assistants.php:913
 msgid "Update"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:903
+#. translators: %s: assistant shortcode, for example [chatbot-chatgpt-1].
+#: includes/utilities/chatbot-assistants.php:915
 #, php-format
 msgid "Delete %s"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:903
+#. translators: %s: assistant shortcode, for example [chatbot-chatgpt-1].
+#: includes/utilities/chatbot-assistants.php:915
 msgid "Delete"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:904
+#. translators: %s: assistant shortcode, for example [chatbot-chatgpt-1].
+#: includes/utilities/chatbot-assistants.php:917
 #, php-format
 msgid "Details for %s"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:907
+#. translators: %s: assistant shortcode, for example [chatbot-chatgpt-1].
+#: includes/utilities/chatbot-assistants.php:921
 #, php-format
 msgid "Copy shortcode %s"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:907
+#. translators: %s: assistant shortcode, for example [chatbot-chatgpt-1].
+#: includes/utilities/chatbot-assistants.php:921
 msgid "Copy"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:908
+#. translators: %s: assistant shortcode, for example [chatbot-chatgpt-1].
+#: includes/utilities/chatbot-assistants.php:923
 #, php-format
 msgid "Assistant ID for %s"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:909
+#. translators: %s: assistant shortcode, for example [chatbot-chatgpt-1].
+#: includes/utilities/chatbot-assistants.php:925
 #, php-format
 msgid "Common Name for %s"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:930
+#: includes/utilities/chatbot-assistants.php:949
 msgid "Add New Assistant"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:933
+#: includes/utilities/chatbot-assistants.php:952
 msgid "New"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:934
-#: includes/utilities/chatbot-assistants.php:1118
+#: includes/utilities/chatbot-assistants.php:953
+#: includes/utilities/chatbot-assistants.php:1143
 msgid "Assistant ID"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:934
-#: includes/utilities/chatbot-assistants.php:935
+#: includes/utilities/chatbot-assistants.php:953
+#: includes/utilities/chatbot-assistants.php:954
 msgid "Required"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:934
+#: includes/utilities/chatbot-assistants.php:953
 msgid "Please provide the GPT Assistant Id."
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:934
+#: includes/utilities/chatbot-assistants.php:953
 msgid "Assistant ID for a new assistant"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:935
+#: includes/utilities/chatbot-assistants.php:954
 msgid "Common Name for a new assistant"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:1078
+#: includes/utilities/chatbot-assistants.php:1103
 msgid "Click Update to save one assistant, Delete to remove it, or Details to show or hide that assistant's settings. Details does not save changes. Closing Details keeps unsaved values."
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:1079
+#: includes/utilities/chatbot-assistants.php:1104
 msgid "The new assistant form stays open at the bottom of the table. Assistant ID and Common Name are required when you click Add New Assistant. The assistant is created only after both are filled in."
 msgstr ""
 
 #. translators: 1: Vector Store ID label, 2: vs_ ID prefix example
-#: includes/utilities/chatbot-assistants.php:1083
+#: includes/utilities/chatbot-assistants.php:1108
 #, php-format
 msgid "Greetings, placeholder, and Additional Instructions are edited in Details. %1$s (%2$s) is there as well. It does not replace Additional Instructions."
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:1089
+#: includes/utilities/chatbot-assistants.php:1114
 msgid "Enter one or more vector store IDs, separated by commas. An empty field stores no WordPress vector stores. An entry that is not a vs_ ID is shown and the assistant is not saved. Saving does not contact OpenAI and does not confirm that a store exists."
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:1090
+#: includes/utilities/chatbot-assistants.php:1115
 msgid "Choose Use ChatGPT Model Default to store no model on this row. That choice follows the ChatGPT Model Default setting. A selected model is used for Local and asst_ requests. Bridge mode uses the hosted prompt's model and does not send this saved model. Saving a model does not change Local or Bridge mode."
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:1091
+#: includes/utilities/chatbot-assistants.php:1116
 msgid "A model in this list was returned by the OpenAI models endpoint. That does not prove it supports the Responses API or file search."
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:1106
+#: includes/utilities/chatbot-assistants.php:1131
 msgid "Refresh OpenAI model list"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:1116
+#: includes/utilities/chatbot-assistants.php:1141
 msgid "Actions"
 msgstr ""
 
-#: includes/utilities/chatbot-assistants.php:1117
+#: includes/utilities/chatbot-assistants.php:1142
 msgid "[Shortcode]"
 msgstr ""
 
@@ -667,47 +685,59 @@ msgstr ""
 msgid "Unauthorized"
 msgstr ""
 
-#: includes/utilities/chatbot-conversation-keys.php:699
-#: includes/utilities/chatbot-conversation-keys.php:882
-#: includes/utilities/chatbot-conversation-keys.php:885
-#: includes/utilities/chatbot-conversation-keys.php:895
-#: includes/utilities/chatbot-conversation-keys.php:1801
+#: includes/utilities/chatbot-conversation-keys.php:930
+#: includes/utilities/chatbot-conversation-keys.php:1113
+#: includes/utilities/chatbot-conversation-keys.php:1116
+#: includes/utilities/chatbot-conversation-keys.php:1126
+#: includes/utilities/chatbot-conversation-keys.php:2084
 msgid "Unauthorized access to conversation."
 msgstr ""
 
-#: includes/utilities/chatbot-conversation-keys.php:712
-#: includes/utilities/chatbot-conversation-keys.php:1810
-#: includes/utilities/chatbot-conversation-keys.php:1820
-#: includes/utilities/chatbot-conversation-keys.php:1832
-#: includes/utilities/chatbot-conversation-keys.php:1844
-#: includes/utilities/chatbot-conversation-keys.php:1860
-#: includes/utilities/chatbot-conversation-keys.php:1872
+#: includes/utilities/chatbot-conversation-keys.php:943
+#: includes/utilities/chatbot-conversation-keys.php:2093
+#: includes/utilities/chatbot-conversation-keys.php:2103
+#: includes/utilities/chatbot-conversation-keys.php:2115
+#: includes/utilities/chatbot-conversation-keys.php:2127
+#: includes/utilities/chatbot-conversation-keys.php:2143
+#: includes/utilities/chatbot-conversation-keys.php:2155
 msgid "Conversation is busy. Please retry."
 msgstr ""
 
-#: includes/utilities/chatbot-conversation-keys.php:736
-#: includes/utilities/chatbot-conversation-keys.php:1828
-#: includes/utilities/chatbot-conversation-keys.php:1852
-#: includes/utilities/chatbot-conversation-keys.php:1857
-#: includes/utilities/chatbot-conversation-keys.php:1868
-#: includes/utilities/chatbot-conversation-keys.php:1878
+#: includes/utilities/chatbot-conversation-keys.php:967
+#: includes/utilities/chatbot-conversation-keys.php:2111
+#: includes/utilities/chatbot-conversation-keys.php:2135
+#: includes/utilities/chatbot-conversation-keys.php:2140
+#: includes/utilities/chatbot-conversation-keys.php:2151
+#: includes/utilities/chatbot-conversation-keys.php:2161
 msgid "Conversation could not be stored."
 msgstr ""
 
-#: includes/utilities/chatbot-conversation-keys.php:890
+#: includes/utilities/chatbot-conversation-keys.php:1121
 msgid "Page ID is required."
 msgstr ""
 
-#: includes/utilities/chatbot-file-upload.php:641
+#: includes/utilities/chatbot-file-upload.php:643
 msgid "Upload failed: OpenAI did not receive a file."
 msgstr ""
 
+#: includes/utilities/chatbot-keyguard.php:389
+msgid "A key is saved. Leave blank to keep it, or enter a new key to replace it."
+msgstr ""
+
+#: includes/utilities/chatbot-keyguard.php:390
+msgid "Paste your API key"
+msgstr ""
+
+#: includes/utilities/chatbot-keyguard.php:399
+msgid "Remove the saved key"
+msgstr ""
+
 #: includes/utilities/chatbot-pmpt-response-mode.php:151
-msgid "Error: This assistant is set to Local mode, but its copied instructions or hosted prompt ID no longer match the saved row. Restore the instructions in Manage Assistants, or switch the row back to Bridge."
+msgid "Error: This assistant is set to Local mode, but its hosted prompt ID no longer matches the saved row. Check the row in Manage Assistants, or switch the row back to Bridge."
 msgstr ""
 
 #: includes/utilities/chatbot-pmpt-response-mode.php:175
-#: includes/utilities/chatbot-pmpt-response-mode.php:278
+#: includes/utilities/chatbot-pmpt-response-mode.php:312
 msgid "You are not allowed to change this assistant mode."
 msgstr ""
 
@@ -723,69 +753,65 @@ msgstr ""
 msgid "Local mode was not enabled. Confirm that this row is a hosted prompt and that its instructions have been copied into Additional Instructions."
 msgstr ""
 
-#: includes/utilities/chatbot-pmpt-response-mode.php:358
+#: includes/utilities/chatbot-pmpt-response-mode.php:394
 msgid "none"
 msgstr ""
 
-#: includes/utilities/chatbot-pmpt-response-mode.php:361
-msgid "Current mode: Local."
-msgstr ""
-
-#: includes/utilities/chatbot-pmpt-response-mode.php:364
+#: includes/utilities/chatbot-pmpt-response-mode.php:401
 msgid "Current mode: Local — Configuration Error."
 msgstr ""
 
-#: includes/utilities/chatbot-pmpt-response-mode.php:367
+#: includes/utilities/chatbot-pmpt-response-mode.php:404
 msgid "Current mode: Bridge."
 msgstr ""
 
-#: includes/utilities/chatbot-pmpt-response-mode.php:372
+#: includes/utilities/chatbot-pmpt-response-mode.php:409
 msgid "Hosted prompt mode"
 msgstr ""
 
-#: includes/utilities/chatbot-pmpt-response-mode.php:376
+#: includes/utilities/chatbot-pmpt-response-mode.php:413
 msgid "Repair the configuration, or choose Bridge and click Save prompt mode. Opening this page does not change the saved mode."
 msgstr ""
 
-#: includes/utilities/chatbot-pmpt-response-mode.php:378
+#: includes/utilities/chatbot-pmpt-response-mode.php:415
 msgid "Bridge sends prompt.id to the hosted prompt. OpenAI retires hosted prompts on 30 November 2026. Hosted tools, the hosted model, and other hosted prompt settings are not copied automatically. Additional Instructions do not by themselves prove that the copy is complete."
 msgstr ""
 
 #. translators: 1: model ID, 2: parsed vector store IDs or none
-#: includes/utilities/chatbot-pmpt-response-mode.php:382
+#: includes/utilities/chatbot-pmpt-response-mode.php:419
 #, php-format
 msgid "Local mode would send model %1$s and parsed WordPress vector stores: %2$s. It would not send the hosted prompt ID."
 msgstr ""
 
-#: includes/utilities/chatbot-pmpt-response-mode.php:383
+#: includes/utilities/chatbot-pmpt-response-mode.php:420
 msgid "(none resolved)"
 msgstr ""
 
-#: includes/utilities/chatbot-pmpt-response-mode.php:395
+#: includes/utilities/chatbot-pmpt-response-mode.php:432
 msgid "The vector store value was not recognized, so Local mode would not attach a file search store."
 msgstr ""
 
-#: includes/utilities/chatbot-pmpt-response-mode.php:397
+#: includes/utilities/chatbot-pmpt-response-mode.php:434
 msgid "Changing between Bridge and Local mode starts a new conversation for this assistant on the next message. Previous conversation history is not carried into the new conversation."
 msgstr ""
 
-#: includes/utilities/chatbot-pmpt-response-mode.php:398
+#: includes/utilities/chatbot-pmpt-response-mode.php:435
 msgid "Mode"
 msgstr ""
 
-#: includes/utilities/chatbot-pmpt-response-mode.php:399
+#: includes/utilities/chatbot-pmpt-response-mode.php:436
 msgid "Bridge"
 msgstr ""
 
-#: includes/utilities/chatbot-pmpt-response-mode.php:400
+#: includes/utilities/chatbot-pmpt-response-mode.php:437
 msgid "Local"
 msgstr ""
 
-#: includes/utilities/chatbot-pmpt-response-mode.php:403
+#: includes/utilities/chatbot-pmpt-response-mode.php:440
 msgid "I confirm the hosted prompt instructions have been copied into Additional Instructions for this row."
 msgstr ""
 
-#: includes/utilities/chatbot-pmpt-response-mode.php:404
+#: includes/utilities/chatbot-pmpt-response-mode.php:441
 msgid "Save prompt mode"
 msgstr ""
 
@@ -796,7 +822,7 @@ msgstr ""
 #. translators: %s: retirement date
 #: includes/utilities/chatbot-pmpt-retirement-notice.php:260
 #, php-format
-msgid "OpenAI Prompt Objects retire on %s."
+msgid "OpenAI retired hosted Prompt Objects on %s. Requests that still use them are rejected."
 msgstr ""
 
 #: includes/utilities/chatbot-pmpt-retirement-notice.php:261
@@ -806,7 +832,7 @@ msgstr ""
 #. translators: %s: pmpt_ prefix, shown as an example rather than a saved ID
 #: includes/utilities/chatbot-pmpt-retirement-notice.php:265
 #, php-format
-msgid "If your chatbot uses an OpenAI Prompt ID beginning with %s, review its configuration and migrate from Bridge to Local mode before the deadline."
+msgid "Assistants with an OpenAI Prompt ID beginning with %s are still set to Bridge mode. Switch each one to Local mode in Manage Assistants, or its chats will fail."
 msgstr ""
 
 #: includes/utilities/chatbot-pmpt-retirement-notice.php:268
@@ -821,35 +847,51 @@ msgstr ""
 msgid "Dismiss"
 msgstr ""
 
-#: tools/chatbot-options-exporter.php:34
+#: includes/utilities/chatbot-privacy.php:50
+#: includes/utilities/chatbot-privacy.php:136
+msgid "Kognetiks Chatbot conversations"
+msgstr ""
+
+#: includes/utilities/chatbot-privacy.php:100
+msgid "Chatbot conversations"
+msgstr ""
+
+#: includes/utilities/chatbot-privacy.php:101
+msgid "Messages this account sent to the chatbot and the replies stored on this site."
+msgstr ""
+
+#: includes/utilities/chatbot-privacy.php:105
+msgid "Time"
+msgstr ""
+
+#: includes/utilities/chatbot-privacy.php:109
+msgid "Role"
+msgstr ""
+
+#: includes/utilities/chatbot-privacy.php:113
+msgid "Page ID"
+msgstr ""
+
+#: includes/utilities/chatbot-privacy.php:117
+msgid "Message"
+msgstr ""
+
+#: includes/utilities/chatbot-privacy.php:185
+msgid "Chatbot conversation rows could not be deleted."
+msgstr ""
+
+#: tools/chatbot-options-exporter.php:79
 msgid "Headers already sent. Cannot proceed with the download."
 msgstr ""
 
-#: tools/chatbot-options-exporter.php:41
-msgid "Failed to create debug directory."
-msgstr ""
-
-#: tools/chatbot-options-exporter.php:58
-msgid "Failed to write options to file."
-msgstr ""
-
-#: tools/chatbot-options-exporter.php:69
-msgid "Failed to open file for writing"
-msgstr ""
-
 #: tools/chatbot-options-exporter.php:85
-#: tools/chatbot-options-exporter.php:116
 msgid "Invalid output choice."
 msgstr ""
 
-#: tools/chatbot-options-exporter.php:93
-msgid "Error with file permissions"
+#: tools/chatbot-options-exporter.php:109
+msgid "Failed to open file for writing"
 msgstr ""
 
-#: tools/chatbot-options-exporter.php:101
-msgid "Failed to read options file."
-msgstr ""
-
-#: tools/chatbot-options-exporter.php:124
-msgid "Failed to delete options file after download."
+#: tools/chatbot-options-exporter.php:116
+msgid "Failed to write options to file."
 msgstr ""

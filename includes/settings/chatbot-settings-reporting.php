@@ -995,7 +995,7 @@ function chatbot_chatgpt_simple_chart_shortcode_function( $atts ) {
     if(isset($atts['from_database']) && $atts['from_database'] == 'true') {
 
         global $wpdb;
-        $table_name = $wpdb->prefix . 'chatbot_chatgpt_interactions';
+        $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_interactions' );
         
         // Get the reporting period from the options
         $reporting_period = esc_attr(get_option('chatbot_chatgpt_reporting_period'));
@@ -1067,7 +1067,7 @@ function chatbot_chatgpt_interactions_table() {
     global $wpdb;
 
     // Use conversation_log table for consistency with dashboard widget
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_conversation_log';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_conversation_log' );
 
     // Check if table exists
     $table_exists = $wpdb->get_var("SHOW TABLES LIKE '$table_name'");
@@ -1145,7 +1145,7 @@ function chatbot_chatgpt_count_conversations() {
 
     global $wpdb;
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_conversation_log';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_conversation_log' );
     $results = $wpdb->get_results("SELECT COUNT(id) AS count FROM $table_name");
     // TODO - Handle errors
     return $results[0]->count;
@@ -1160,7 +1160,7 @@ function chatbot_chatgpt_size_conversations() {
     // Use the DB_NAME constant instead of directly accessing the protected property
     $database_name = DB_NAME;
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_conversation_log';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_conversation_log' );
 
     // Prepare the SQL query
     $query = $wpdb->prepare("
@@ -1193,7 +1193,7 @@ function chatbot_chatgpt_total_tokens() {
 
     global $wpdb;
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_conversation_log';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_conversation_log' );
     
     // Check if table exists
     $table_exists = $wpdb->get_var("SHOW TABLES LIKE '$table_name'");
@@ -1320,7 +1320,7 @@ function chatbot_chatgpt_export_data( $t_table_name, $t_file_name ) {
 
     // Export data from the chatbot_chatgpt_conversation_log table to a csv file
     global $wpdb;
-    $table_name = $wpdb->prefix . $t_table_name;
+    $table_name = esc_sql( $wpdb->prefix . $t_table_name );
 
     if ( $t_file_name === 'Chatbot-ChatGPT-Token Usage' ) {
         $results = $wpdb->get_results("SELECT id, session_id, user_id, interaction_time, user_type, message_text FROM $table_name WHERE user_type IN ('Prompt Tokens', 'Completion Tokens', 'Total Tokens')", ARRAY_A);
@@ -1428,7 +1428,7 @@ function chatbot_chatgpt_test_conversation_digest_ajax() {
     }
     
     global $wpdb;
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_conversation_log';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_conversation_log' );
     
     // Get conversations from the last 24 hours for test
     $start_time = current_datetime()->modify('-24 hours')->format('Y-m-d H:i:s');

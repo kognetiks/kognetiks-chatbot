@@ -63,7 +63,7 @@ function kognetiks_insights_settings_page() {
 
         // Check if conversation logging is enabled and table exists
         global $wpdb;
-        $table_name = $wpdb->prefix . 'chatbot_chatgpt_conversation_log';
+        $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_conversation_log' );
         $logging_enabled = get_option('chatbot_chatgpt_enable_conversation_logging', 'Off');
         $table_exists = $wpdb->get_var("SHOW TABLES LIKE '$table_name'") === $table_name;
 

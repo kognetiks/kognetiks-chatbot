@@ -55,8 +55,7 @@ function chatbot_chatgpt_kn_analysis_download_csv() {
         );
     }
 
-    $storage_key = chatbot_chatgpt_kn_export_storage_key( 'csv' );
-    $csv_data = ( $storage_key === '' ) ? '' : get_option( $storage_key, '' );
+    $csv_data = chatbot_chatgpt_kn_build_analysis_csv();
 
     if ( ! is_string( $csv_data ) || $csv_data === '' ) {
         wp_die(

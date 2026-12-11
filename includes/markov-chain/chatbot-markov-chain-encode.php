@@ -76,7 +76,7 @@ function createMarkovChainTable() {
 
     global $wpdb;
 
-    $table_name = $wpdb->prefix . 'chatbot_markov_chain';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_markov_chain' );
     $charset_collate = $wpdb->get_charset_collate();
 
     // Adjust charset if necessary
@@ -133,7 +133,7 @@ function dropMarkovChainTable() {
 
     global $wpdb;
 
-    $table_name = $wpdb->prefix . 'chatbot_markov_chain';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_markov_chain' );
 
     // Drop the table if it exists
     $wpdb->query("DROP TABLE IF EXISTS $table_name");
@@ -334,7 +334,7 @@ function getContentBatch($last_updated, $batch_starting_point, $batch_size, $pro
 function buildMarkovChain($content) {
 
     global $wpdb;
-    $table_name = $wpdb->prefix . 'chatbot_markov_chain';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_markov_chain' );
 
     // Clean and split the content into words
     // $content = strtolower($content);
@@ -457,7 +457,7 @@ function getDatabaseStats($table_name) {
 
     global $wpdb;
 
-    $table_name = $wpdb->prefix . $table_name;
+    $table_name = esc_sql( $wpdb->prefix . $table_name );
 
     $row_count = $wpdb->get_var("SELECT COUNT(*) FROM $table_name");
 

@@ -196,7 +196,7 @@ function interactive_chat_history() {
     global $wpdb;
 
     $current_user_id = get_current_user_id();
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_conversation_log'; // Adjust the table name as necessary
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_conversation_log' ); // Adjust the table name as necessary
 
     // Fixed Ver 2.3.9: Query by user_id as string to match VARCHAR column type
     // The logging function has been fixed to preserve user_id for logged-in users
@@ -324,7 +324,7 @@ function chatbot_chatgpt_get_converation_history($session_id) {
         return '';
     }
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_conversation_log';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_conversation_log' );
 
     // Query to get message_text ordered by timestamp
     $results = $wpdb->get_results($wpdb->prepare("

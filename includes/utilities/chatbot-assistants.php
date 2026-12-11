@@ -18,7 +18,7 @@ function create_chatbot_chatgpt_assistants_table() {
 
     global $wpdb;
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
     
     $charset_collate = $wpdb->get_charset_collate();
 
@@ -40,9 +40,9 @@ function create_chatbot_chatgpt_assistants_table() {
 
     // Check for errors after dbDelta
     if ($wpdb->last_error) {
-        back_trace('ERROR', 'Failed to insert row into table: ' . $table_name);
-        back_trace('ERROR', 'SQL: ' . $sql);
-        back_trace('ERROR', 'Error details: ' . $wpdb->last_error);
+        prod_trace('ERROR', 'Failed to insert row into table: ' . $table_name);
+        prod_trace('ERROR', 'SQL: ' . $sql);
+        prod_trace('ERROR', 'Error details: ' . $wpdb->last_error);
         return false;  // Table creation failed
     }
 
@@ -94,10 +94,11 @@ function drop_chatbot_chatgpt_assistants_table() {
 
     global $wpdb;
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
     
-    $sql = "DROP TABLE IF EXISTS $table_name;";
-    $wpdb->query($sql);
+    // Table identifiers cannot be passed as %s placeholders; %i needs WP 6.2 and the plugin minimum is 6.0.
+    $sql = 'DROP TABLE IF EXISTS `' . esc_sql( $table_name ) . '`;';
+    $wpdb->query( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Identifier escaped above; this is a DDL statement with no values.
 
 }
 
@@ -106,7 +107,7 @@ function get_chatbot_chatgpt_assistant_by_common_name($common_name) {
 
     global $wpdb;
     
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
 
 
     $assistant_details = $wpdb->get_row(
@@ -128,7 +129,7 @@ function get_chatbot_chatgpt_assistant_by_key($id) {
 
     $assistant_details = array();
     
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
 
  
     $assistant_details = $wpdb->get_row(
@@ -174,7 +175,7 @@ function get_chatbot_chatgpt_assistant_by_assistant_id( $assistant_id ) {
         return array();
     }
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
 
     $assistant_details = $wpdb->get_row(
         $wpdb->prepare(
@@ -219,7 +220,7 @@ function chatbot_chatgpt_ensure_assistants_vector_store_column( $table_name = ''
 
     global $wpdb;
 
-    $site_table = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $site_table = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
     if ( ! is_string( $table_name ) || ! preg_match( '/^' . preg_quote( $site_table, '/' ) . '(?:_[A-Za-z0-9]+)?$/', $table_name ) ) {
         $table_name = $site_table;
     }
@@ -260,7 +261,7 @@ function chatbot_chatgpt_ensure_assistants_model_column( $table_name = '' ) {
 
     global $wpdb;
 
-    $site_table = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $site_table = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
     if ( ! is_string( $table_name ) || ! preg_match( '/^' . preg_quote( $site_table, '/' ) . '(?:_[A-Za-z0-9]+)?$/', $table_name ) ) {
         $table_name = $site_table;
     }
@@ -549,7 +550,7 @@ function update_chatbot_chatgpt_number_of_shortcodes() {
 
     global $wpdb;
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
 
     // Check if the table exists using a prepared statement
     $table_exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $table_name)) == $table_name;
@@ -895,28 +896,36 @@ function chatbot_chatgpt_render_assistant_configuration( $row_key, $assistant, $
  *
  * @param object $assistant       Database row.
  * @param array  $model_inventory Model picker inventory.
+ * @param string $group           Shade group, "odd" or "even", so each assistant's rows share a background.
  * @return void
  */
-function chatbot_chatgpt_render_manage_assistant_rows( $assistant, $model_inventory ) {
+function chatbot_chatgpt_render_manage_assistant_rows( $assistant, $model_inventory, $group = 'odd' ) {
 
     $row_id      = absint( $assistant->id );
     $row_key     = (string) $row_id;
     $row_id_js   = (string) $row_id;
     $shortcode   = '[chatbot-' . $row_key . ']';
+    $group_class = ( 'even' === $group ) ? 'kchat-assistant-group-even' : 'kchat-assistant-group-odd';
 
-    echo '<tr class="kchat-assistant-overview-row" data-assistant-row="' . esc_attr( $row_key ) . '">';
+    echo '<tr class="kchat-assistant-overview-row ' . esc_attr( $group_class ) . '" data-assistant-row="' . esc_attr( $row_key ) . '">';
     echo '<td class="kchat-assistant-actions">';
+    /* translators: %s: assistant shortcode, for example [chatbot-chatgpt-1]. */
     echo '<button type="button" class="button button-primary button-small" onclick="updateChatgptAssistant(' . $row_id_js . '); return false;" aria-label="' . esc_attr( sprintf( __( 'Update %s', 'chatbot-chatgpt' ), $shortcode ) ) . '">' . esc_html__( 'Update', 'chatbot-chatgpt' ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $row_id_js is absint digits only.
+    /* translators: %s: assistant shortcode, for example [chatbot-chatgpt-1]. */
     echo '<button type="button" class="button button-primary button-small" onclick="deleteChatgptAssistant(' . $row_id_js . '); return false;" aria-label="' . esc_attr( sprintf( __( 'Delete %s', 'chatbot-chatgpt' ), $shortcode ) ) . '">' . esc_html__( 'Delete', 'chatbot-chatgpt' ) . '</button>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $row_id_js is absint digits only.
+    /* translators: %s: assistant shortcode, for example [chatbot-chatgpt-1]. */
     chatbot_chatgpt_render_assistant_details_toggle( $row_key, sprintf( __( 'Details for %s', 'chatbot-chatgpt' ), $shortcode ) );
     echo '</td>';
     echo '<td class="kchat-col-shortcode"><code>' . esc_html( $shortcode ) . '</code> ';
+    /* translators: %s: assistant shortcode, for example [chatbot-chatgpt-1]. */
     echo '<button type="button" class="button button-small" onclick="copyToClipboard(\'' . esc_js( $shortcode ) . '\'); return false;" aria-label="' . esc_attr( sprintf( __( 'Copy shortcode %s', 'chatbot-chatgpt' ), $shortcode ) ) . '">' . esc_html__( 'Copy', 'chatbot-chatgpt' ) . '</button></td>';
+    /* translators: %s: assistant shortcode, for example [chatbot-chatgpt-1]. */
     echo '<td class="kchat-col-assistant-id"><input type="text" name="assistant_id_' . esc_attr( $row_key ) . '" id="' . esc_attr( chatbot_chatgpt_assistant_control_id( 'assistant_id_' . $row_key ) ) . '" value="' . esc_attr( $assistant->assistant_id ) . '" aria-label="' . esc_attr( sprintf( __( 'Assistant ID for %s', 'chatbot-chatgpt' ), $shortcode ) ) . '"></td>';
+    /* translators: %s: assistant shortcode, for example [chatbot-chatgpt-1]. */
     echo '<td class="kchat-col-common-name"><input type="text" name="common_name_' . esc_attr( $row_key ) . '" id="' . esc_attr( chatbot_chatgpt_assistant_control_id( 'common_name_' . $row_key ) ) . '" value="' . esc_attr( $assistant->common_name ) . '" aria-label="' . esc_attr( sprintf( __( 'Common Name for %s', 'chatbot-chatgpt' ), $shortcode ) ) . '"></td>';
     echo '</tr>';
 
-    echo '<tr class="kchat-assistant-details-row" id="kchat-assistant-details-row-' . esc_attr( $row_key ) . '" data-assistant-row="' . esc_attr( $row_key ) . '" hidden>';
+    echo '<tr class="kchat-assistant-details-row ' . esc_attr( $group_class ) . '" id="kchat-assistant-details-row-' . esc_attr( $row_key ) . '" data-assistant-row="' . esc_attr( $row_key ) . '" hidden>';
     echo '<td colspan="4">';
     chatbot_chatgpt_render_assistant_configuration( $row_key, $assistant, $model_inventory );
     echo '</td>';
@@ -927,12 +936,15 @@ function chatbot_chatgpt_render_manage_assistant_rows( $assistant, $model_invent
 /**
  * Overview row and collapsed Details row for adding an assistant.
  *
- * @param array $model_inventory Model picker inventory.
+ * @param array  $model_inventory Model picker inventory.
+ * @param string $group           Shade group, "odd" or "even".
  * @return void
  */
-function chatbot_chatgpt_render_new_manage_assistant_rows( $model_inventory ) {
+function chatbot_chatgpt_render_new_manage_assistant_rows( $model_inventory, $group = 'odd' ) {
 
-    echo '<tr class="kchat-assistant-overview-row kchat-assistant-new-row" data-assistant-row="new">';
+    $group_class = ( 'even' === $group ) ? 'kchat-assistant-group-even' : 'kchat-assistant-group-odd';
+
+    echo '<tr class="kchat-assistant-overview-row kchat-assistant-new-row ' . esc_attr( $group_class ) . '" data-assistant-row="new">';
     echo '<td class="kchat-assistant-actions">';
     echo '<button type="button" class="button button-primary button-small" onclick="addNewChatgptAssistant(); return false;">' . esc_html__( 'Add New Assistant', 'chatbot-chatgpt' ) . '</button>';
     chatbot_chatgpt_render_assistant_details_toggle( 'new', __( 'Details for a new assistant', 'chatbot-chatgpt' ), true );
@@ -941,7 +953,7 @@ function chatbot_chatgpt_render_new_manage_assistant_rows( $model_inventory ) {
     echo '<td class="kchat-col-assistant-id"><label for="' . esc_attr( chatbot_chatgpt_assistant_control_id( 'new_assistant_id' ) ) . '">' . esc_html__( 'Assistant ID', 'chatbot-chatgpt' ) . ' <span class="kchat-required-mark">' . esc_html__( 'Required', 'chatbot-chatgpt' ) . '</span></label><input type="text" name="new_assistant_id" id="' . esc_attr( chatbot_chatgpt_assistant_control_id( 'new_assistant_id' ) ) . '" placeholder="' . esc_attr__( 'Please provide the GPT Assistant Id.', 'chatbot-chatgpt' ) . '" aria-label="' . esc_attr__( 'Assistant ID for a new assistant', 'chatbot-chatgpt' ) . '"></td>';
     echo '<td class="kchat-col-common-name"><label for="' . esc_attr( chatbot_chatgpt_assistant_control_id( 'new_common_name' ) ) . '">' . esc_html__( 'Common Name', 'chatbot-chatgpt' ) . ' <span class="kchat-required-mark">' . esc_html__( 'Required', 'chatbot-chatgpt' ) . '</span></label><input type="text" name="new_common_name" id="' . esc_attr( chatbot_chatgpt_assistant_control_id( 'new_common_name' ) ) . '" placeholder="' . esc_attr__( 'Common Name', 'chatbot-chatgpt' ) . '" aria-label="' . esc_attr__( 'Common Name for a new assistant', 'chatbot-chatgpt' ) . '"></td>';
     echo '</tr>';
-    echo '<tr class="kchat-assistant-details-row" id="kchat-assistant-details-row-new" data-assistant-row="new">';
+    echo '<tr class="kchat-assistant-details-row ' . esc_attr( $group_class ) . '" id="kchat-assistant-details-row-new" data-assistant-row="new">';
     echo '<td colspan="4">';
     chatbot_chatgpt_render_assistant_configuration( 'new', null, $model_inventory );
     echo '</td>';
@@ -959,7 +971,7 @@ function display_chatbot_chatgpt_assistants_table() {
 
     global $wpdb;
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
     chatbot_chatgpt_ensure_assistants_vector_store_column();
     chatbot_chatgpt_ensure_assistants_model_column();
     $assistants = $wpdb->get_results("SELECT * FROM $table_name");
@@ -1034,8 +1046,14 @@ function display_chatbot_chatgpt_assistants_table() {
         table.kchat-assistants-overview tr.kchat-assistant-details-row[hidden] {
             display: none !important;
         }
+        /* Alternate background per assistant: overview row and its Details row share one shade. */
+        table.kchat-assistants-overview tbody tr.kchat-assistant-group-odd > td {
+            background: #ffffff;
+        }
+        table.kchat-assistants-overview tbody tr.kchat-assistant-group-even > td {
+            background: #eef3f8;
+        }
         table.kchat-assistants-overview tr.kchat-assistant-details-row > td {
-            background: #f6f7f7;
             text-align: left;
         }
         .kchat-assistant-details h3,
@@ -1111,7 +1129,7 @@ function display_chatbot_chatgpt_assistants_table() {
         'chatbot_refresh_openai_models'
     );
     echo '<p><a class="button" href="' . esc_url( $refresh_url ) . '">' . esc_html__( 'Refresh OpenAI model list', 'chatbot-chatgpt' ) . '</a></p>';
-    echo '<table class="widefat striped kchat-assistants-overview">';
+    echo '<table class="widefat kchat-assistants-overview">';
     echo '<colgroup>';
     echo '<col class="kchat-col-actions">';
     echo '<col class="kchat-col-shortcode">';
@@ -1128,11 +1146,13 @@ function display_chatbot_chatgpt_assistants_table() {
     echo '</thead>';
     echo '<tbody>';
 
+    $assistant_index = 0;
     foreach ($assistants as $assistant) {
-        chatbot_chatgpt_render_manage_assistant_rows( $assistant, $model_inventory );
+        chatbot_chatgpt_render_manage_assistant_rows( $assistant, $model_inventory, ( 0 === $assistant_index % 2 ) ? 'even' : 'odd' );
+        $assistant_index++;
     }
 
-    chatbot_chatgpt_render_new_manage_assistant_rows( $model_inventory );
+    chatbot_chatgpt_render_new_manage_assistant_rows( $model_inventory, ( 0 === $assistant_index % 2 ) ? 'even' : 'odd' );
     echo '</tbody>';
     echo '</table>';
     echo '</div>';
@@ -1440,15 +1460,15 @@ function update_assistant() {
 
     global $wpdb;
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
 
     chatbot_chatgpt_ensure_assistants_vector_store_column();
     chatbot_chatgpt_ensure_assistants_model_column();
 
-    $id = intval( wp_unslash( $_POST['id'] ) );
+    $id = intval( wp_unslash( $_POST['id'] ?? 0 ) );
     $existing_assistant = function_exists( 'get_chatbot_chatgpt_assistant_by_key' ) ? get_chatbot_chatgpt_assistant_by_key( $id ) : array();
     $previous_assistant_id = ( is_array( $existing_assistant ) && isset( $existing_assistant['assistant_id'] ) ) ? (string) $existing_assistant['assistant_id'] : '';
-    $assistant_id = sanitize_text_field( wp_unslash( $_POST['assistant_id'] ) );
+    $assistant_id = sanitize_text_field( wp_unslash( $_POST['assistant_id'] ?? '' ) );
     // An omitted field is not a request to clear the stored list. An empty
     // submitted field is an explicit clear. A malformed list rejects the save.
     $vector_store_present = array_key_exists( 'vector_store_id', $_POST );
@@ -1459,17 +1479,18 @@ function update_assistant() {
         }
         $vector_store_id = $vector_store_write['value'];
     }
-    $common_name = sanitize_text_field( wp_unslash( $_POST['common_name'] ) );
-    $style = sanitize_text_field( wp_unslash( $_POST['style'] ) );
-    $audience = sanitize_text_field( wp_unslash( $_POST['audience'] ) );
-    $voice = sanitize_text_field( wp_unslash( $_POST['voice'] ) );
-    $allow_file_uploads = sanitize_text_field( wp_unslash( $_POST['allow_file_uploads'] ) );
-    $allow_transcript_downloads = sanitize_text_field( wp_unslash( $_POST['allow_transcript_downloads'] ) );
-    $show_assistant_name = sanitize_text_field( wp_unslash( $_POST['show_assistant_name'] ) );
-    $initial_greeting = sanitize_textarea_field( wp_unslash( $_POST['initial_greeting'] ) );
-    $subsequent_greeting = sanitize_textarea_field( wp_unslash( $_POST['subsequent_greeting'] ) );
-    $placeholder_prompt = sanitize_textarea_field( wp_unslash( $_POST['placeholder_prompt'] ) );
-    $additional_instructions = sanitize_textarea_field( wp_unslash( $_POST['additional_instructions'] ) );
+    // A missing field becomes an empty string, as it did before (no notice).
+    $common_name = sanitize_text_field( wp_unslash( $_POST['common_name'] ?? '' ) );
+    $style = sanitize_text_field( wp_unslash( $_POST['style'] ?? '' ) );
+    $audience = sanitize_text_field( wp_unslash( $_POST['audience'] ?? '' ) );
+    $voice = sanitize_text_field( wp_unslash( $_POST['voice'] ?? '' ) );
+    $allow_file_uploads = sanitize_text_field( wp_unslash( $_POST['allow_file_uploads'] ?? '' ) );
+    $allow_transcript_downloads = sanitize_text_field( wp_unslash( $_POST['allow_transcript_downloads'] ?? '' ) );
+    $show_assistant_name = sanitize_text_field( wp_unslash( $_POST['show_assistant_name'] ?? '' ) );
+    $initial_greeting = sanitize_textarea_field( wp_unslash( $_POST['initial_greeting'] ?? '' ) );
+    $subsequent_greeting = sanitize_textarea_field( wp_unslash( $_POST['subsequent_greeting'] ?? '' ) );
+    $placeholder_prompt = sanitize_textarea_field( wp_unslash( $_POST['placeholder_prompt'] ?? '' ) );
+    $additional_instructions = sanitize_textarea_field( wp_unslash( $_POST['additional_instructions'] ?? '' ) );
 
     $stored_model = ( is_array( $existing_assistant ) && isset( $existing_assistant['model'] ) ) ? $existing_assistant['model'] : null;
     $model_write = chatbot_chatgpt_assistant_model_write( $_POST, $stored_model );
@@ -1506,13 +1527,17 @@ function update_assistant() {
 
     // Check for errors after update
     if ($wpdb->last_error) {
-        back_trace('ERROR', 'Failed to update row in table: ' . $table_name);
-        back_trace('ERROR', 'Error details: ' . $wpdb->last_error);
+        prod_trace('ERROR', 'Failed to update row in table: ' . $table_name);
+        prod_trace('ERROR', 'Error details: ' . $wpdb->last_error);
         return false;  // Row update failed
     }
 
     if ( function_exists( 'chatbot_chatgpt_release_pmpt_row_mode_on_identity_change' ) ) {
         chatbot_chatgpt_release_pmpt_row_mode_on_identity_change( $id, $previous_assistant_id, $assistant_id );
+    }
+    // A new hosted-prompt ID starts in Local mode when instructions are present.
+    if ( $previous_assistant_id !== $assistant_id && function_exists( 'chatbot_chatgpt_auto_local_pmpt_row' ) ) {
+        chatbot_chatgpt_auto_local_pmpt_row( $id, $assistant_id, $additional_instructions );
     }
 
     wp_die();
@@ -1532,15 +1557,15 @@ function delete_assistant() {
 
     global $wpdb;
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
 
-    $id = intval($_POST['id']);
+    $id = intval( $_POST['id'] ?? 0 );
     $wpdb->delete($table_name, array('id' => $id));
 
     // Check for errors after delete
     if ($wpdb->last_error) {
-        back_trace('ERROR', 'Failed to delete row from table: ' . $table_name);
-        back_trace('ERROR', 'Error details: ' . $wpdb->last_error);
+        prod_trace('ERROR', 'Failed to delete row from table: ' . $table_name);
+        prod_trace('ERROR', 'Error details: ' . $wpdb->last_error);
         return false;  // Row deletion failed
     }
 
@@ -1564,7 +1589,7 @@ function add_new_assistant() {
 
     global $wpdb;
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
 
     // Check that the table exists
     if ($wpdb->get_var("SHOW TABLES LIKE '$table_name'") !== $table_name) {
@@ -1634,9 +1659,14 @@ function add_new_assistant() {
 
     // Check for errors after insert
     if ($wpdb->last_error) {
-        back_trace('ERROR', 'Failed to insert row into table: ' . $table_name);
-        back_trace('ERROR', 'Error details: ' . $wpdb->last_error);
+        prod_trace('ERROR', 'Failed to insert row into table: ' . $table_name);
+        prod_trace('ERROR', 'Error details: ' . $wpdb->last_error);
         return false;  // Row insertion failed
+    }
+
+    // New hosted-prompt rows start in Local mode when instructions are present.
+    if ( function_exists( 'chatbot_chatgpt_auto_local_pmpt_row' ) ) {
+        chatbot_chatgpt_auto_local_pmpt_row( $wpdb->insert_id, $assistant_id, $additional_instructions );
     }
 
     wp_die();
@@ -1649,7 +1679,7 @@ function upgrade_chatbot_chatgpt_assistants_table() {
 
     global $wpdb;
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
 
     // Retrieve options from wp_options table
     $assistant_id = esc_attr(get_option('assistant_id'), '');
@@ -1679,8 +1709,8 @@ function upgrade_chatbot_chatgpt_assistants_table() {
 
         // Check for errors after insert
         if ($wpdb->last_error) {
-            back_trace('ERROR', 'Failed to insert row into table: ' . $table_name);
-            back_trace('ERROR', 'Error details: ' . $wpdb->last_error);
+            prod_trace('ERROR', 'Failed to insert row into table: ' . $table_name);
+            prod_trace('ERROR', 'Error details: ' . $wpdb->last_error);
             return false;  // Row insertion failed
         }
 
@@ -1707,8 +1737,8 @@ function upgrade_chatbot_chatgpt_assistants_table() {
 
         // Check for errors after insert
         if ($wpdb->last_error) {
-            back_trace('ERROR', 'Failed to insert row into table: ' . $table_name);
-            back_trace('ERROR', 'Error details: ' . $wpdb->last_error);
+            prod_trace('ERROR', 'Failed to insert row into table: ' . $table_name);
+            prod_trace('ERROR', 'Error details: ' . $wpdb->last_error);
             return false;  // Row insertion failed
         }
         

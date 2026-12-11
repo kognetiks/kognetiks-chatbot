@@ -130,7 +130,7 @@ function chatbot_chatgpt_file_uploads_are_enabled() {
     }
 
     global $wpdb;
-    $table = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $table = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
     $like  = $wpdb->esc_like( $table );
     $found = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $like ) );
     if ( $found !== $table ) {

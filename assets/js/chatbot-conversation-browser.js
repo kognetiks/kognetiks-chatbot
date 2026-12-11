@@ -18,7 +18,8 @@
 
     var GENERATION_PATTERN = /^[a-f0-9]{32}$/;
     var SCOPE_PATTERN = /^(absent|0|[1-9][0-9]*)$/;
-    var ASSISTANT_PATTERN = /^(?:asst_|pmpt_)[A-Za-z0-9_-]{1,80}$/;
+    // Any bounded external ID. Assistant rows no longer need an asst_ or pmpt_ prefix.
+    var ASSISTANT_PATTERN = /^[A-Za-z0-9_.:\- ]{1,120}$/;
 
     function transcriptActor(actor) {
         var owner = actor === undefined || actor === null ? '' : String(actor);

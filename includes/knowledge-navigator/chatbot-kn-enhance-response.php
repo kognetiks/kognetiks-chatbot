@@ -150,7 +150,7 @@ function chatbot_chatgpt_enhance_with_tfidf_deprecated($message) {
         return;
     }
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_knowledge_base';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_knowledge_base' );
 
     // Check if the table exists
     if ($wpdb->get_var("SHOW TABLES LIKE '{$table_name}'") !== $table_name) {

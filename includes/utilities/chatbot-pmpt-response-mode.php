@@ -145,10 +145,10 @@ function chatbot_chatgpt_resolve_pmpt_responses_mode( $assistant_id, $assistant_
     $current_id = ( is_array( $local_row ) && isset( $local_row['assistant_id'] ) && is_string( $local_row['assistant_id'] ) )
         ? trim( $local_row['assistant_id'] )
         : '';
-    if ( $loaded_id !== $normalized['id'] || $current_id !== trim( $entry['assistant_id'] ) || ! chatbot_chatgpt_pmpt_row_has_local_instructions( $local_row ) ) {
+    if ( $loaded_id !== $normalized['id'] || $current_id !== trim( $entry['assistant_id'] ) ) {
         return array(
             'result' => 'error',
-            'error'  => __( 'Error: This assistant is set to Local mode, but its copied instructions or hosted prompt ID no longer match the saved row. Restore the instructions in Manage Assistants, or switch the row back to Bridge.', 'chatbot-chatgpt' ),
+            'error'  => __( 'Error: This assistant is set to Local mode, but its hosted prompt ID no longer matches the saved row. Check the row in Manage Assistants, or switch the row back to Bridge.', 'chatbot-chatgpt' ),
         );
     }
 
@@ -256,6 +256,40 @@ function chatbot_chatgpt_release_pmpt_row_mode_on_identity_change( $row_id, $pre
 }
 
 /**
+ * Store Local mode for a hosted-prompt row that was just created or given a new ID.
+ *
+ * The row is new, so there is no hosted prompt to migrate. Local mode applies
+ * whether or not Additional Instructions were entered; a row without them is
+ * allowed, though not recommended. Existing Bridge rows are not passed here.
+ * They still need the manual confirmation in Manage Assistants.
+ *
+ * @param mixed  $row_id Row ID after the save.
+ * @param string $assistant_id External ID after the save.
+ * @param string $additional_instructions Additional Instructions after the save. Unused.
+ * @return void
+ */
+function chatbot_chatgpt_auto_local_pmpt_row( $row_id, $assistant_id, $additional_instructions ) {
+    $normalized = chatbot_chatgpt_normalize_assistant_row_id( $row_id );
+    if ( 'valid' !== $normalized['state'] || $normalized['id'] < 1 ) {
+        return;
+    }
+    $assistant_id = is_string( $assistant_id ) ? trim( $assistant_id ) : '';
+    $is_prompt = function_exists( 'chatbot_chatgpt_id_starts_with' )
+        ? chatbot_chatgpt_id_starts_with( $assistant_id, 'pmpt_' )
+        : ( 0 === strpos( $assistant_id, 'pmpt_' ) );
+    if ( ! $is_prompt ) {
+        return;
+    }
+    $map = chatbot_chatgpt_pmpt_row_mode_without( chatbot_chatgpt_get_pmpt_row_mode_map(), $normalized['id'] );
+    $map[ chatbot_chatgpt_assistant_row_id_storage_string( $normalized['id'] ) ] = array(
+        'mode'         => 'local',
+        'assistant_id' => $assistant_id,
+        'confirmed'    => '1',
+    );
+    chatbot_chatgpt_write_pmpt_row_mode_map( $map );
+}
+
+/**
  * Remove the mode entry for a deleted row.
  *
  * @param mixed $row_id Row ID.
@@ -359,10 +393,11 @@ function chatbot_chatgpt_render_pmpt_row_mode_row( $assistant ) {
     $preview = chatbot_chatgpt_pmpt_local_request_preview( $row );
     $store_text = empty( $preview['stores'] ) ? __( 'none', 'chatbot-chatgpt' ) : implode( ', ', $preview['stores'] );
     $status = isset( $decision['result'] ) ? $decision['result'] : 'bridge';
+    // A healthy Local row needs no migration panel. Errors and Bridge rows still show it.
     if ( 'local' === $status ) {
-        $status_text = __( 'Current mode: Local.', 'chatbot-chatgpt' );
-        $selected_mode = 'local';
-    } elseif ( 'error' === $status ) {
+        return;
+    }
+    if ( 'error' === $status ) {
         $status_text = __( 'Current mode: Local — Configuration Error.', 'chatbot-chatgpt' );
         $selected_mode = 'local';
     } else {

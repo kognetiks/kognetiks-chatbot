@@ -20,7 +20,7 @@ function create_chatbot_mistral_assistants_table() {
 
     // FIX ME: Change the table name to chatbot_chatgpt_assistants
     // $table_name = $wpdb->prefix . 'chatbot_mistral_assistants';
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants'; // Ver 2.2.6
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' ); // Ver 2.2.6
 
     // Check if the table already exists
     if ($wpdb->get_var("SHOW TABLES LIKE '$table_name'") === $table_name) {
@@ -64,9 +64,9 @@ function create_chatbot_mistral_assistants_table() {
     if ($wpdb->last_error) {
 
         // DIAG - Diagnostics - Ver 2.4.5
-        back_trace('ERROR', 'Failed to create table: ' . $table_name);
-        back_trace('ERROR', 'SQL: ' . $sql);
-        back_trace('ERROR', 'chatbot-agents-mistral.php] Error details: ' . $wpdb->last_error);
+        prod_trace('ERROR', 'Failed to create table: ' . $table_name);
+        prod_trace('ERROR', 'SQL: ' . $sql);
+        prod_trace('ERROR', 'chatbot-agents-mistral.php] Error details: ' . $wpdb->last_error);
         return false;  // Table creation failed
 
     }
@@ -90,7 +90,7 @@ function drop_chatbot_mistral_assistants_table() {
 
     // FIX ME: Change the table name to chatbot_chatgpt_assistants
     // $table_name = $wpdb->prefix . 'chatbot_mistral_assistants';
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants'; // Ver 2.2.6
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' ); // Ver 2.2.6
 
     $sql = "DROP TABLE IF EXISTS $table_name;";
     $wpdb->query($sql);
@@ -104,7 +104,7 @@ function get_chatbot_mistral_assistant_by_common_name($common_name) {
     
     // FIX ME: Change the table name to chatbot_chatgpt_assistants
     // $table_name = $wpdb->prefix . 'chatbot_mistral_assistants';
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants'; // Ver 2.2.6
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' ); // Ver 2.2.6
 
     $assistant_details = $wpdb->get_row(
         $wpdb->prepare(
@@ -127,7 +127,7 @@ function get_chatbot_mistral_assistant_by_key($id) {
     
     // FIX ME: Change the table name to chatbot_chatgpt_assistants
     // $table_name = $wpdb->prefix . 'chatbot_mistral_assistants';
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants'; // Ver 2.2.6
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' ); // Ver 2.2.6
 
 
     $assistant_details = $wpdb->get_row(
@@ -165,7 +165,7 @@ function update_chatbot_mistral_number_of_shortcodes() {
 
     // FIX ME: Change the table name to chatbot_chatgpt_assistants
     // $table_name = $wpdb->prefix . 'chatbot_mistral_assistants';
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants'; // Ver 2.2.6
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' ); // Ver 2.2.6
 
     // Check if the table exists using a prepared statement
 
@@ -200,7 +200,7 @@ function display_chatbot_mistral_assistants_table() {
 
     // FIX ME: Change the table name to chatbot_chatgpt_assistants
     // $table_name = $wpdb->prefix . 'chatbot_mistral_assistants';
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants'; // Ver 2.2.6
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' ); // Ver 2.2.6
 
     $assistants = $wpdb->get_results("SELECT * FROM $table_name");
 
@@ -476,7 +476,7 @@ function mistral_update_assistant() {
 
     // FIX ME: Change the table name to chatbot_chatgpt_assistants
     // $table_name = $wpdb->prefix . 'chatbot_mistral_assistants';
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants'; // Ver 2.2.6
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' ); // Ver 2.2.6
 
     $id = intval($_POST['id']);
     $assistant_id = sanitize_text_field($_POST['assistant_id']);
@@ -515,8 +515,8 @@ function mistral_update_assistant() {
     if ($wpdb->last_error) {
 
         // DIAG - Diagnostics - Ver 2.4.5
-        back_trace('ERROR', 'Failed to update row in table: ' . $table_name);
-        back_trace('ERROR', 'Error details: ' . $wpdb->last_error);
+        prod_trace('ERROR', 'Failed to update row in table: ' . $table_name);
+        prod_trace('ERROR', 'Error details: ' . $wpdb->last_error);
         return false;  // Row update failed
         
     }
@@ -540,7 +540,7 @@ function mistral_delete_assistant() {
 
     // FIX ME: Change the table name to chatbot_chatgpt_assistants
     // $table_name = $wpdb->prefix . 'chatbot_mistral_assistants';
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants'; // Ver 2.2.6
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' ); // Ver 2.2.6
 
     $id = intval($_POST['id']);
     $wpdb->delete($table_name, array('id' => $id));
@@ -549,8 +549,8 @@ function mistral_delete_assistant() {
     if ($wpdb->last_error) {
 
         // DIAG - Diagnostics - Ver 2.4.5
-        back_trace('ERROR', 'Failed to delete row from table: ' . $table_name);
-        back_trace('ERROR', 'Error details: ' . $wpdb->last_error);
+        prod_trace('ERROR', 'Failed to delete row from table: ' . $table_name);
+        prod_trace('ERROR', 'Error details: ' . $wpdb->last_error);
         return false;  // Row deletion failed
 
     }
@@ -573,7 +573,7 @@ function mistral_add_new_assistant() {
 
     // FIX ME: Change the table name to chatbot_chatgpt_assistants
     // $table_name = $wpdb->prefix . 'chatbot_mistral_assistants';
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants'; // Ver 2.2.6
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' ); // Ver 2.2.6
 
     // Check that the table exists
     if ($wpdb->get_var("SHOW TABLES LIKE '$table_name'") !== $table_name) {
@@ -614,9 +614,9 @@ function mistral_add_new_assistant() {
 
     // Check for errors after insert
     if ($wpdb->last_error) {
-        back_trace('ERROR', 'Failed to delete row from table: ' . $table_name);
-        back_trace('ERROR', 'Failed to insert row into table: ' . $table_name);
-        back_trace('ERROR', 'Error details: ' . $wpdb->last_error);
+        prod_trace('ERROR', 'Failed to delete row from table: ' . $table_name);
+        prod_trace('ERROR', 'Failed to insert row into table: ' . $table_name);
+        prod_trace('ERROR', 'Error details: ' . $wpdb->last_error);
         return false;  // Row insertion failed
     }
 
@@ -632,7 +632,7 @@ function upgrade_chatbot_mistral_assistants_table() {
 
     // FIX ME: Change the table name to chatbot_chatgpt_assistants
     // $table_name = $wpdb->prefix . 'chatbot_mistral_assistants';
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants'; // Ver 2.2.6
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' ); // Ver 2.2.6
 
     // Retrieve options from wp_options table
     $assistant_id = esc_attr(get_option('assistant_id'), '');
@@ -662,8 +662,8 @@ function upgrade_chatbot_mistral_assistants_table() {
 
         // Check for errors after insert
         if ($wpdb->last_error) {
-            back_trace('ERROR', 'Failed to insert row into table: ' . $table_name);
-            back_trace('ERROR', 'Error details: ' . $wpdb->last_error);
+            prod_trace('ERROR', 'Failed to insert row into table: ' . $table_name);
+            prod_trace('ERROR', 'Error details: ' . $wpdb->last_error);
             return false;  // Row insertion failed
         }
 
@@ -690,8 +690,8 @@ function upgrade_chatbot_mistral_assistants_table() {
 
         // Check for errors after insert
         if ($wpdb->last_error) {
-            back_trace('ERROR', 'Failed to insert row into table: ' . $table_name);
-            back_trace('ERROR', 'Error details: ' . $wpdb->last_error);
+            prod_trace('ERROR', 'Failed to insert row into table: ' . $table_name);
+            prod_trace('ERROR', 'Error details: ' . $wpdb->last_error);
             return false;  // Row insertion failed
         }
         

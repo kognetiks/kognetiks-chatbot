@@ -46,12 +46,9 @@ function chatbot_ai_platform_choice_callback($args) {
         $chatbot_ai_platform_choice = 'OpenAI';
     }
     update_option('chatbot_ai_platform_choice', $chatbot_ai_platform_choice);
-    
-    foreach ($platforms as $platform) {
-        $enabled = $chatbot_ai_platform_choice === $platform ? 'Yes' : 'No';
-        update_option("chatbot_" . strtolower(str_replace(' ', '_', $platform)) . "_api_enabled", $enabled);
-    }
-    
+
+    // The per-platform *_api_enabled switches are written by chatbot-chatgpt.php on each load.
+
     ?>
     <select id="chatbot_ai_platform_choice" name="chatbot_ai_platform_choice">
         <option value="OpenAI" <?php selected( $chatbot_ai_platform_choice, 'OpenAI' ); ?>><?php echo esc_html( 'OpenAI' ); ?></option>

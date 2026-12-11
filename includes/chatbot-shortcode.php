@@ -147,7 +147,7 @@ function chatbot_chatgpt_shortcode( $atts = [], $content = null, $tag = '' ) {
    
     // BELT & SUSPENDERS - Ver 1.9.4 - Updated Ver 2.1.8 - 2024 10 26
     if (esc_attr(get_option('chatbot_nvidia_api_enabled', 'No')) == 'Yes') {
-        $model_choice = esc_attr(get_option('chatbot_nvidia_model_choice', 'nvidia/llama-3.1-nemotron-51b-instruct'));
+        $model_choice = esc_attr(get_option('chatbot_nvidia_model_choice', chatbot_nvidia_default_model()));
         $kchat_settings['chatbot_chatgpt_model'] = $model_choice;
         $voice_choice = esc_attr(get_option('chatbot_nvidia_voice_option', 'none'));
     } elseif (esc_attr(get_option('chatbot_anthropic_api_enabled', 'No')) == 'Yes') {
@@ -405,7 +405,7 @@ function chatbot_chatgpt_shortcode( $atts = [], $content = null, $tag = '' ) {
                 $model = chatbot_chatgpt_resolve_openai_chat_model();
                 break;
             case 'NVIDIA':
-                $model = esc_attr(get_option('chatbot_nvidia_model_choice', 'nvidia/llama-3.1-nemotron-51b-instruct'));
+                $model = esc_attr(get_option('chatbot_nvidia_model_choice', chatbot_nvidia_default_model()));
                 break;
             case 'Anthropic':
                 $model = esc_attr(get_option('chatbot_anthropic_model_choice', chatbot_anthropic_default_model()));
@@ -1296,7 +1296,7 @@ function register_chatbot_shortcodes($number_of_shortcodes = null) {
     // Make sure the number of shortcodes is set
     global $wpdb;
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_assistants';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_assistants' );
 
     // Check if the table exists
     $table_exists = $wpdb->get_var("SHOW TABLES LIKE '$table_name'") == $table_name;

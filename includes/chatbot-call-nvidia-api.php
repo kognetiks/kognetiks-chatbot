@@ -64,8 +64,8 @@ function chatbot_nvidia_call_api($api_key, $message, $user_id = null, $page_id =
     );
 
     // Select the NVIDIA Model
-    // Get the saved model from the settings or default to "nvidia/llama-3.1-nemotron-51b-instruct"
-    $model = esc_attr(get_option('chatbot_nvidia_model_choice', 'nvidia/llama-3.1-nemotron-51b-instruct'));
+    // Get the saved model from the settings or use the current NVIDIA default
+    $model = esc_attr(get_option('chatbot_nvidia_model_choice', chatbot_nvidia_default_model()));
  
     // Max tokens
     $max_tokens = intval(esc_attr(get_option('chatbot_nvidia_max_tokens_setting', '1000')));
@@ -204,6 +204,18 @@ function chatbot_nvidia_call_api($api_key, $message, $user_id = null, $page_id =
     $response_code = wp_remote_retrieve_response_code($response);
     if ($response_code >= 400) {
         $error_body = wp_remote_retrieve_body($response);
+
+        // The body format varies, so check these codes before parsing the JSON error.
+        // 404 or 410: the model is not served any more.
+        if (in_array($response_code, array(404, 410), true)) {
+            prod_trace('ERROR', 'NVIDIA model unavailable (HTTP ' . $response_code . '): ' . $model);
+            return 'The NVIDIA model "' . $model . '" is no longer available. Choose another model in Settings > API/NVIDIA.';
+        }
+        // 401 or 403: the key was rejected, or the account has no access. NVIDIA sends "detail" here, not "error".
+        if (in_array($response_code, array(401, 403), true)) {
+            prod_trace('ERROR', 'NVIDIA access refused (HTTP ' . $response_code . ')');
+            return 'NVIDIA refused the request (HTTP ' . $response_code . '). Check the API key in Settings > API/NVIDIA and that the account has access to the chat models.';
+        }
         
         // Try to parse JSON error response for better error messages
         $error_data = json_decode($error_body, true);

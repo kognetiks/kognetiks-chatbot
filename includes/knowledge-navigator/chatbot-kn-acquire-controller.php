@@ -457,7 +457,7 @@ function chatbot_kn_run_phase_4() {
     global $wpdb;
 
     // Maximum number of top words
-    $max_top_words = esc_attr(get_option('chatbot_chatgpt_kn_maximum_top_words', 100));
+    $max_top_words = absint( get_option( 'chatbot_chatgpt_kn_maximum_top_words', 100 ) );
     
     // Get total document count and word count
     $totalDocumentCount = esc_attr(get_option('chatbot_chatgpt_kn_document_count', 0));
@@ -711,13 +711,6 @@ function chatbot_kn_output_the_results() {
 
     // Remove any older public copies before writing the private export.
     chatbot_chatgpt_kn_remove_public_export_files();
-
-    // Retrieve the list of words and the score for each word ordered by score descending in the TF-IDF table
-    $results = $wpdb->get_results(
-        "SELECT word, score FROM {$wpdb->prefix}chatbot_chatgpt_knowledge_base_tfidf ORDER BY score DESC"
-    );
-
-    chatbot_chatgpt_kn_store_analysis_rows( $results );
 
     // Retrieve the list of words and the score for each word ordered by score descending in the TF-IDF table
     $results = $wpdb->get_results(

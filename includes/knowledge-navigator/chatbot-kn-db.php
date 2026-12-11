@@ -20,7 +20,7 @@ function dbKNStore() {
     global $wpdb;
 
     $charset_collate = $wpdb->get_charset_collate();
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_knowledge_base';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_knowledge_base' );
 
     // // Fallback cascade for invalid or unsupported character sets
     // if (empty($charset_collate) || strpos($charset_collate, 'utf8mb4') === false) {
@@ -70,7 +70,7 @@ function dbKNStoreTFIDF() {
     global $wpdb;
 
     $charset_collate = $wpdb->get_charset_collate();
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_knowledge_base_tfidf';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_knowledge_base_tfidf' );
 
     // Fallback cascade for invalid or unsupported character sets
     // if (empty($charset_collate) || strpos($charset_collate, 'utf8mb4') === false) {
@@ -116,7 +116,7 @@ function dbKNStoreWordCount() {
 
     global $wpdb;
     
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_knowledge_base_word_count';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_knowledge_base_word_count' );
 
     $charset_collate = $wpdb->get_charset_collate();
     // Fallback cascade for invalid or unsupported character sets
@@ -165,7 +165,7 @@ function dbKNClean() {
 
     global $wpdb;
 
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_knowledge_base_word_count';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_knowledge_base_word_count' );
     $wpdb->query("DROP TABLE IF EXISTS $table_name");
 
     return true;
@@ -193,7 +193,7 @@ function store_top_words() {
     update_option('chatbot_chatgpt_kn_conversation_context', $chatbot_chatgpt_kn_conversation_context);
 
     // Add each word to the TF-IDF table - Ver 1.6.3
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_knowledge_base_tfidf';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_knowledge_base_tfidf' );
     foreach ($topWords as $word => $tfidf) {
         $wpdb->insert(
             $table_name,
@@ -208,12 +208,3 @@ function store_top_words() {
 
 }
 
-// Save the results to private plugin options. Public results files are removed.
-function output_results() {
-
-    global $topWords;
-
-    chatbot_chatgpt_kn_store_analysis_rows( $topWords );
-
-    return;
-}

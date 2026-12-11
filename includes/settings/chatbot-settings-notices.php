@@ -254,7 +254,7 @@ function chatbot_chatgpt_reporting_notice_check_silent_mode_thresholds($silent_m
     // Count distinct conversations since Silent Mode started
     // Using COUNT(DISTINCT session_id) to count actual conversations, not individual message rows
     global $wpdb;
-    $table_name = $wpdb->prefix . 'chatbot_chatgpt_conversation_log';
+    $table_name = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_conversation_log' );
     
     // Convert silent mode start timestamp to MySQL DATETIME string
     // Using gmdate() to ensure consistent UTC conversion for database queries

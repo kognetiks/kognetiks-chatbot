@@ -42,7 +42,7 @@ if ( ! function_exists( 'kchat_has_unlock_proof' ) ) {
             return false;
         }
 
-        $table = $wpdb->prefix . 'chatbot_chatgpt_conversation_log';
+        $table = esc_sql( $wpdb->prefix . 'chatbot_chatgpt_conversation_log' );
 
         // If table doesn't exist yet, no proof
         $exists = $wpdb->get_var(

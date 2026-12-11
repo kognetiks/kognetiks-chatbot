@@ -69,6 +69,33 @@ function chatbot_chatgpt_upgrade_completed($upgrader_object, $options) {
 
 }
 
+// NVIDIA models that are retired and no longer served. A site that saved one is moved to the current default.
+function chatbot_nvidia_retired_model_ids() {
+
+    // When the default changes, add the old default here. The default is saved to the option on
+    // first use (chatbot_nvidia_get_models), so an old default can be stored on a site.
+    return array(
+        'nvidia/llama-3.1-nemotron-51b-instruct',
+        'nvidia/llama-3.3-nemotron-super-49b-v1',
+    );
+
+}
+
+// Move a saved, retired NVIDIA model to the current default. Only the retired values are changed.
+function chatbot_nvidia_migrate_retired_model() {
+
+    $saved_model = get_option( 'chatbot_nvidia_model_choice', '' );
+
+    if ( is_string( $saved_model ) && in_array( $saved_model, chatbot_nvidia_retired_model_ids(), true ) ) {
+        update_option( 'chatbot_nvidia_model_choice', chatbot_nvidia_default_model() );
+    }
+
+}
+
+// Runs on activation and plugin update, and on each admin page load, so a site that updated
+// by copying files still gets the migration. The check is one option read.
+add_action( 'admin_init', 'chatbot_nvidia_migrate_retired_model' );
+
 // Upgrade Logic - Revised 1.7.6
 function chatbot_chatgpt_upgrade() {
 
@@ -76,6 +103,9 @@ function chatbot_chatgpt_upgrade() {
     if ( defined('WP_DEBUG') && WP_DEBUG ) {
         error_log('[Chatbot] [chatbot-upgrade.php] upgrade: function called');
     }
+
+    // Retired NVIDIA default model - move saved value to the current default
+    chatbot_nvidia_migrate_retired_model();
 
     // Removed obsolete or replaced options
     if ( esc_attr(get_option( 'chatbot_chatgpt_crawler_status' )) ) {
