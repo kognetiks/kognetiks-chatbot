@@ -568,7 +568,7 @@ Users must agree to terms of service for each AI platform:
 
 ## Version History
 
-## What's new in Version 2.6.3 - Released TBD
+## What's new in Version 2.6.3 - Released 2026-12-11
 
 ### Improvements
 * **Assistants**: Assistant IDs and Prompt IDs are no longer required.

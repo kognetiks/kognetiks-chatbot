@@ -451,7 +451,7 @@ $chatbot_platforms = array(
     'NVIDIA'       => array(
         'option'        => 'chatbot_nvidia_api_enabled',
         'model_option'  => 'chatbot_nvidia_model_choice',
-        'default_model' => 'nvidia/llama-3.1-nemotron-51b-instruct',
+        'default_model' => chatbot_nvidia_default_model(),
     ),
     'Anthropic'    => array(
         'option'        => 'chatbot_anthropic_api_enabled',
@@ -1109,7 +1109,7 @@ function chatbot_chatgpt_process_queued_message($message_data) {
 
             $api_key = esc_attr(get_option('chatbot_nvidia_api_key'));
             $api_key = chatbot_chatgpt_decrypt_api_key($api_key);
-            $model = esc_attr(get_option('chatbot_nvidia_model_choice', 'nvidia/llama-3.1-nemotron-51b-instruct'));
+            $model = esc_attr(get_option('chatbot_nvidia_model_choice', chatbot_nvidia_default_model()));
             break;
 
         case 'Anthropic':
@@ -1554,7 +1554,7 @@ function chatbot_chatgpt_send_message() {
         case 'NVIDIA':
 
             $api_key = esc_attr(get_option('chatbot_nvidia_api_key'));
-            $model = esc_attr(get_option('chatbot_nvidia_model_choice', 'nvidia/llama-3.1-nemotron-51b-instruct'));
+            $model = esc_attr(get_option('chatbot_nvidia_model_choice', chatbot_nvidia_default_model()));
             // Decrypt the API key - Ver 2.2.6
             $api_key = chatbot_chatgpt_decrypt_api_key($api_key);
             $kchat_settings['chatbot_chatgpt_model'] = $model;

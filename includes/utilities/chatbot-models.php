@@ -638,6 +638,14 @@ function chatbot_azure_get_models() {
 
 }
 
+// Default NVIDIA chat model. Used when no model is saved, and as the target of the retired-model migration.
+// Change it here only; every other NVIDIA default reads this function.
+function chatbot_nvidia_default_model() {
+
+    return 'nvidia/nemotron-3.5-lightning-30b-a3b';
+
+}
+
 // Function to get the Model names from NVIDIA API
 function chatbot_nvidia_get_models() {
 
@@ -665,7 +673,7 @@ function chatbot_nvidia_get_models() {
     $default_model_list = '';
     $default_model_list = array(
         array(
-            'id' => 'nvidia/llama-3.1-nemotron-51b-instruct',
+            'id' => chatbot_nvidia_default_model(),
             'object' => 'model',
             'created' => 735790403,
             'owned_by' => 'nvidia'
@@ -673,8 +681,9 @@ function chatbot_nvidia_get_models() {
     );
 
     // See if the option exists, if not then create it and set the default
-    if (esc_attr(get_option('chatbot_nvidia_model_choice')) === false) {
-        update_option('chatbot_nvidia_model_choice', 'nvidia/llama-3_1-nemotron-70b-instruct');
+    // Checked on the raw value: esc_attr() turns false into '', so the old check never matched.
+    if (false === get_option('chatbot_nvidia_model_choice', false)) {
+        update_option('chatbot_nvidia_model_choice', chatbot_nvidia_default_model());
     }
 
     // Check if the API key is empty

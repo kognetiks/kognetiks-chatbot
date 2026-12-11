@@ -101,15 +101,7 @@ function chatbot_chatgpt_api_chatgpt_advanced_section_callback($args) {
 
 // API key field callback
 function chatbot_chatgpt_api_key_callback($args) {
-
-    $api_key = esc_attr(get_option('chatbot_chatgpt_api_key'));
-    // Decrypt the API key - Ver 2.2.6
-    $api_key = chatbot_chatgpt_decrypt_api_key($api_key);
-
-    ?>
-    <input type="password" id="chatbot_chatgpt_api_key" name="chatbot_chatgpt_api_key" value="<?php echo esc_attr( $api_key ); ?>" class="regular-text"  autocomplete="off">
-    <?php
-
+    chatbot_chatgpt_render_api_key_input( 'chatbot_chatgpt_api_key' );
 }
 
 // OpenAI Models

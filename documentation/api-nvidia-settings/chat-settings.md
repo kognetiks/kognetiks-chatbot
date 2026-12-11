@@ -6,8 +6,8 @@ To ensure your Kognetiks Chatbot functions optimally, you need to configure the 
 
 1. **NVIDIA Model Default**:
    - **Description**: This setting allows you to choose the default OpenAI model your chatbot will use.
-   - **Options**: Depending on the available models, you can select from various options such as `nvidia/llama-3.1-nemotron-51b-instruct`, `nvidia/llama-3.1-nemotron-51b-instruct`, etc.
-   - **How to Set**: Select the desired model from the dropdown menu. For instance, `nvidia/llama-3.1-nemotron-51b-instruct`.
+   - **Options**: Depending on the available models, you can select from various options such as `nvidia/nemotron-3.5-lightning-30b-a3b`, `nvidia/nemotron-3.5-lightning-30b-a3b`, etc.
+   - **How to Set**: Select the desired model from the dropdown menu. For instance, `nvidia/nemotron-3.5-lightning-30b-a3b`.
 
 2. **Maximum Tokens Setting**:
    - **Description**: This setting determines the maximum number of tokens (words and parts of words) the model can use in a single response. This helps control the length and detail of the responses.
@@ -35,11 +35,11 @@ To ensure your Kognetiks Chatbot functions optimally, you need to configure the 
 
   - **Description**: Uses the default chat model with a floating style.
   
-- **Floating Style, Specific Model**: `[chatbot style="floating" model="nvidia/llama-3.1-nemotron-51b-instruct"]`
+- **Floating Style, Specific Model**: `[chatbot style="floating" model="nvidia/nemotron-3.5-lightning-30b-a3b"]`
 
-  - **Description**: Uses a floating style with a specified model (`nvidia/llama-3.1-nemotron-51b-instruct` in this case).
+  - **Description**: Uses a floating style with a specified model (`nvidia/nemotron-3.5-lightning-30b-a3b` in this case).
 
-- **Embedded Style, Default Chat Model**: `[chatbot style="embedded" model="nvidia/llama-3.1-nemotron-51b-instruct"]`
+- **Embedded Style, Default Chat Model**: `[chatbot style="embedded" model="nvidia/nemotron-3.5-lightning-30b-a3b"]`
 
   - **Description**: Uses an embedded style with the default chat model.
 

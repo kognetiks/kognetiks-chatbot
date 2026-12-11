@@ -32,12 +32,7 @@ function chatbot_mistral_api_model_general_section_callback($args) {
 
 // API key field callback
 function chatbot_mistral_api_key_callback($args) {
-    $api_key = esc_attr(get_option('chatbot_mistral_api_key'));
-    // Decrypt the API key - Ver 2.2.6
-    $api_key = chatbot_chatgpt_decrypt_api_key($api_key);
-    ?>
-    <input type="password" id="chatbot_mistral_api_key" name="chatbot_mistral_api_key" value="<?php echo esc_attr( $api_key ); ?>" class="regular-text"  autocomplete="off">
-    <?php
+    chatbot_chatgpt_render_api_key_input( 'chatbot_mistral_api_key' );
 }
 
 function chatbot_mistral_api_model_chat_settings_section_callback($args) {
@@ -217,7 +212,9 @@ function chatbot_mistral_api_settings_init() {
             'default'           => 'Yes',
         )
     );
-    register_setting('chatbot_mistral_api_model', 'chatbot_mistral_api_key', 'chatbot_chatgpt_sanitize_api_key');
+    register_setting('chatbot_mistral_api_model', 'chatbot_mistral_api_key', function ( $input ) {
+        return chatbot_chatgpt_sanitize_api_key_option( $input, 'chatbot_mistral_api_key' );
+    });
     register_setting(
         'chatbot_mistral_api_model',
         'chatbot_mistral_max_tokens_setting',

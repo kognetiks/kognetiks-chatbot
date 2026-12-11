@@ -24,7 +24,7 @@ if ( ! defined( 'WPINC' ) ) {
     // $chatbot_chatbot_ai_platform_choice = esc_attr(get_option('chatbot_chatbot_ai_platform_choice', 'OpenAI'));
 
     if ($chatbot_chatbot_ai_platform_choice === null) {
-        $chatbot_chatbot_ai_platform_choice = esc_attr(get_option('chatbot_chatbot_ai_platform_choice', 'OpenAI'));
+        $chatbot_chatbot_ai_platform_choice = esc_attr(get_option('chatbot_ai_platform_choice', 'OpenAI'));
     }
 
     // Reset Status and Error
@@ -43,7 +43,7 @@ if ( ! defined( 'WPINC' ) ) {
         // Decrypt the API key - Ver 2.2.6
         $api_key = chatbot_chatgpt_decrypt_api_key($api_key);
         // Model and message for testing
-        $model = esc_attr(get_option('chatbot_nvidia_model_choice', 'nvidia/llama-3.1-nemotron-51b-instruct'));
+        $model = esc_attr(get_option('chatbot_nvidia_model_choice', chatbot_nvidia_default_model()));
         $updated_status = kchat_fetch_api_status($api_key, $model);
         update_option('chatbot_nvidia_api_status', $updated_status);
     } elseif ($chatbot_chatbot_ai_platform_choice == 'Anthropic') {
@@ -209,7 +209,7 @@ function kchat_fetch_api_status($api_key, $model) {
             $api_key = chatbot_chatgpt_decrypt_api_key($api_key);
 
             // Model and message for testing
-            $model = esc_attr(get_option('chatbot_nvidia_model_choice', 'nvidia/llama-3.1-nemotron-51b-instruct'));
+            $model = esc_attr(get_option('chatbot_nvidia_model_choice', chatbot_nvidia_default_model()));
 
             // The current API URL endpoint
             // $api_url = 'https://api.openai.com/v1/chat/completions';
@@ -242,6 +242,20 @@ function kchat_fetch_api_status($api_key, $model) {
 
             if (is_wp_error($response)) {
                 return 'WP_Error: ' . $response->get_error_message() . '. Please check Settings for a valid API key or your AI Platform vendor account for additional information.';
+            }
+
+            // 404 or 410: the model is not served any more. Report that instead of a generic format error.
+            $response_code = wp_remote_retrieve_response_code($response);
+            if (in_array($response_code, array(404, 410), true)) {
+                $updated_status = 'API Error: The model "' . $model . '" is no longer available on NVIDIA. Choose another model in Settings > API/NVIDIA.';
+                update_option('chatbot_nvidia_api_status', $updated_status);
+                return $updated_status;
+            }
+            // 401 or 403: key rejected, or no access to the model. NVIDIA sends "detail" here, not "error".
+            if (in_array($response_code, array(401, 403), true)) {
+                $updated_status = 'API Error: NVIDIA refused the request (HTTP ' . $response_code . '). Check the API key in Settings > API/NVIDIA and that the account has access to the chat models.';
+                update_option('chatbot_nvidia_api_status', $updated_status);
+                return $updated_status;
             }
 
             $response_body = json_decode(wp_remote_retrieve_body($response), true);

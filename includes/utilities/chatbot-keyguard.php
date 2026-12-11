@@ -128,6 +128,12 @@ function chatbot_chatgpt_decrypt_api_key($data, $option_name = null) {
 
     // Fix the JSON before decrypting.
     $data = html_entity_decode($data);
+
+    // A blank key stays blank. Encrypting it would look like a newly saved key.
+    if ( '' === trim( $data ) ) {
+        return '';
+    }
+
     // error_log('[Chatbot] [chatbot-keyguard.php] chatbot_chatgpt_decrypt_api_key() - $data: ' . print_r($data, true));
     
     // Attempt to decode the data as JSON.
@@ -167,8 +173,9 @@ function chatbot_chatgpt_decrypt_api_key($data, $option_name = null) {
                 $option_name = null;
         }
         
-        // If an option name is provided, encrypt the plain text and update the DB.
-        if (!empty($option_name)) {
+        // Encrypt the plain text and update the DB, but only if it is this option's own value,
+        // so that a key belonging to another platform cannot overwrite it.
+        if (!empty($option_name) && html_entity_decode((string) get_option($option_name, '')) === $data) {
             $encrypted_value = chatbot_chatgpt_encrypt_api_key($data);
             update_option($option_name, $encrypted_value);
             // error_log('[Chatbot] [chatbot-keyguard.php] Failed to insert row into table: ' . $table_name);
@@ -350,5 +357,67 @@ function chatbot_chatgpt_sanitize_api_key($input) {
         return $encrypted_key;
     }
     return $input;
+
+}
+
+// Check whether an option holds an API key. Blank keys may be stored as an encrypted empty string.
+// Does not use chatbot_chatgpt_decrypt_api_key(), because that can write to the database.
+function chatbot_chatgpt_has_api_key( $option_name ) {
+
+    $stored = html_entity_decode( (string) get_option( $option_name, '' ) );
+    if ( '' === trim( $stored ) ) {
+        return false;
+    }
+
+    $decoded  = json_decode( $stored, true );
+    $keyguard = get_option( 'kognetiks_keyguard' );
+    if ( ! is_array( $decoded ) || ! isset( $decoded['iv'], $decoded['encrypted'] ) || empty( $keyguard ) ) {
+        return true;
+    }
+
+    // A value that cannot be decrypted (false) still counts as saved, so it can be removed.
+    return '' !== chatbot_chatgpt_decrypt_api_key_with_key( $stored, chatbot_chatgpt_deobfuscate_keyguard( $keyguard ) );
+
+}
+
+// Render an API key input without sending the stored key to the browser.
+// The field is always blank; a saved key is shown by the placeholder and a remove checkbox.
+function chatbot_chatgpt_render_api_key_input( $option_name ) {
+
+    $has_key     = chatbot_chatgpt_has_api_key( $option_name );
+    $placeholder = $has_key
+        ? __( 'A key is saved. Leave blank to keep it, or enter a new key to replace it.', 'chatbot-chatgpt' )
+        : __( 'Paste your API key', 'chatbot-chatgpt' );
+    $clear_name  = $option_name . '_clear';
+
+    ?>
+    <input type="password" id="<?php echo esc_attr( $option_name ); ?>" name="<?php echo esc_attr( $option_name ); ?>" value="" placeholder="<?php echo esc_attr( $placeholder ); ?>" class="regular-text" autocomplete="off">
+    <?php if ( $has_key ) : ?>
+        <p class="description">
+            <label>
+                <input type="checkbox" name="<?php echo esc_attr( $clear_name ); ?>" value="1">
+                <?php esc_html_e( 'Remove the saved key', 'chatbot-chatgpt' ); ?>
+            </label>
+        </p>
+    <?php endif; ?>
+    <?php
+
+}
+
+// Sanitize an API key for one option. A blank submission keeps the stored key
+// unless the "Remove the saved key" checkbox was ticked.
+function chatbot_chatgpt_sanitize_api_key_option( $input, $option_name ) {
+
+    if ( '' === trim( (string) $input ) ) {
+        // options.php verifies the settings nonce before it calls sanitize callbacks.
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing
+        $clear = isset( $_POST[ $option_name . '_clear' ] ) && '1' === sanitize_text_field( wp_unslash( $_POST[ $option_name . '_clear' ] ) );
+        if ( $clear ) {
+            return '';
+        }
+        return get_option( $option_name, '' );
+    }
+
+    return chatbot_chatgpt_sanitize_api_key( $input );
 
 }

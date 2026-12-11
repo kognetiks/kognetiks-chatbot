@@ -6,7 +6,7 @@
 
 ---
 
-= 2.6.3 - Released TBD =
+= 2.6.3 - Released 2026-12-11 =
 
 ### Improvements
 * **Assistants**: Assistant IDs and Prompt IDs are no longer required.

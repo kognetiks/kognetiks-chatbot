@@ -32,14 +32,7 @@ function chatbot_nvidia_api_model_general_section_callback($args) {
 
 // API key field callback
 function chatbot_nvidia_api_key_callback($args) {
-    $api_key = esc_attr(get_option('chatbot_nvidia_api_key'));
-
-    // Decrypt the API key - Ver 2.2.6
-    $api_key = chatbot_chatgpt_decrypt_api_key($api_key);
-    
-    ?>
-    <input type="password" id="chatbot_nvidia_api_key" name="chatbot_nvidia_api_key" value="<?php echo esc_attr( $api_key ); ?>" class="regular-text"  autocomplete="off">
-    <?php
+    chatbot_chatgpt_render_api_key_input( 'chatbot_nvidia_api_key' );
 }
 
 function chatbot_nvidia_api_model_chat_settings_section_callback($args) {
@@ -48,8 +41,8 @@ function chatbot_nvidia_api_model_chat_settings_section_callback($args) {
     <p><b>NOTE:</b> Enter your API key (above), click <code>Save Settings</code> at the bottom of this page, in order to retrieve the full list of available models.</p>
     <ul style="list-style-type: disc; list-style-position: inside; padding-left: 1em;">
         <li><code>&#91;chatbot&#93;</code> - Default chat model, style is floating</li>
-        <li><code>&#91;chatbot style="floating" model="nvidia/llama-3.1-nemotron-51b-instruct"&#93;</code> - Style is floating, specific model</li>
-        <li><code>&#91;chatbot style="embedded" model="nvidia/llama-3.1-nemotron-51b-instruct"&#93;</code> - Style is embedded, default chat model</li>
+        <li><code>&#91;chatbot style="floating" model="nvidia/nemotron-3.5-lightning-30b-a3b"&#93;</code> - Style is floating, specific model</li>
+        <li><code>&#91;chatbot style="embedded" model="nvidia/nemotron-3.5-lightning-30b-a3b"&#93;</code> - Style is embedded, default chat model</li>
     </ul>
     <?php
 }
@@ -57,37 +50,41 @@ function chatbot_nvidia_api_model_chat_settings_section_callback($args) {
 // NVIDIA Model Settings Callback - Ver 2.1.8
 function chatbot_nvidia_chat_model_choice_callback($args) {
 
-    $model_choice = esc_attr(get_option('chatbot_nvidia_model_choice', 'nvidia/llama-3.1-nemotron-51b-instruct'));
-    $nvidia_api_enabled = esc_attr(get_option('chatbot_nvidia_api_enabled', 'Yes'));
+    // Saved model, or the default when none is saved. Compared and output without esc_attr so the selection matches.
+    $saved_model = get_option('chatbot_nvidia_model_choice', chatbot_nvidia_default_model());
+    $saved_model = is_string($saved_model) ? $saved_model : '';
 
-    // Fetch models from the API
+    // Fetch models from the API. On failure this returns the default model list.
     $models = chatbot_nvidia_get_models();
+    if (!is_array($models)) {
+        $models = array();
+    }
 
-    // Remove the models not owned by NVIDIA
+    // Keep only the models owned by NVIDIA
     $models = array_filter($models, function($model) {
-        return $model['owned_by'] === 'nvidia';
+        return isset($model['owned_by']) && $model['owned_by'] === 'nvidia';
     });
 
-    // Check for errors
-    if (is_string($models) && strpos($models, 'Error:') === 0) {
-        // If there's an error, display the hardcoded list
-        $model_choice = esc_attr(get_option('chatbot_nvidia_model_choice', 'nvidia/llama-3.1-nemotron-51b-instruct'));
-        ?>
-        <select id="chatbot_chatgpt_model_choice" name="chatbot_chatgpt_model_choice">
-            <option value="<?php echo esc_attr( 'nvidia/llama-3.1-nemotron-51b-instruct' ); ?>" <?php selected( $model_choice, 'nvidia/llama-3.1-nemotron-51b-instruct' ); ?>><?php echo esc_html( 'nvidia/llama-3.1-nemotron-51b-instruct' ); ?></option>
-        </select>
-        <?php
-    } else {
-        // If models are fetched successfully, display them dynamically
-        ?>
-        <select id="chatbot_nvidia_model_choice" name="chatbot_nvidia_model_choice">
-            <?php foreach ($models as $model): ?>
-                <option value="<?php echo esc_attr($model['id']); ?>" <?php selected(esc_attr(get_option('chatbot_nvidia_model_choice')), $model['id']); ?>><?php echo esc_html($model['id']); ?></option>
-            <?php endforeach; ?>
-            ?>
-        </select>
-        <?php
+    // Build the list of IDs. The saved model and the default are always included, so a failed or
+    // partial fetch never leaves the user without a choice, and the saved model stays selected.
+    $model_ids = array();
+    foreach ($models as $model) {
+        if (!empty($model['id']) && is_string($model['id'])) {
+            $model_ids[] = $model['id'];
+        }
     }
+    foreach (array($saved_model, chatbot_nvidia_default_model()) as $required_id) {
+        if ('' !== $required_id && !in_array($required_id, $model_ids, true)) {
+            $model_ids[] = $required_id;
+        }
+    }
+    ?>
+    <select id="chatbot_nvidia_model_choice" name="chatbot_nvidia_model_choice">
+        <?php foreach ($model_ids as $model_id): ?>
+            <option value="<?php echo esc_attr($model_id); ?>" <?php selected($saved_model, $model_id); ?>><?php echo esc_html($model_id); ?></option>
+        <?php endforeach; ?>
+    </select>
+    <?php
 
 }
 
@@ -207,7 +204,9 @@ function chatbot_nvidia_api_settings_init() {
             'default'           => 'Yes',
         )
     );
-    register_setting('chatbot_nvidia_api_model', 'chatbot_nvidia_api_key', 'chatbot_chatgpt_sanitize_api_key');
+    register_setting('chatbot_nvidia_api_model', 'chatbot_nvidia_api_key', function ( $input ) {
+        return chatbot_chatgpt_sanitize_api_key_option( $input, 'chatbot_nvidia_api_key' );
+    });
     register_setting(
         'chatbot_nvidia_api_model',
         'chatbot_nvidia_max_tokens_setting',
