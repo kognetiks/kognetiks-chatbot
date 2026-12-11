@@ -43,11 +43,10 @@ function create_chatbot_chatgpt_interactions_table() {
 
     // Check for errors after dbDelta
     if ($wpdb->last_error) {
-
-        back_trace('ERROR', 'Failed to insert row into table: ' . $table_name);
-        back_trace('ERROR', 'Failed to create table: ' . $table_name);
-        back_trace('ERROR', 'SQL: ' . $sql);
-        back_trace('ERROR', 'Error details: ' . $wpdb->last_error);
+        prod_trace('ERROR', 'Failed to insert row into table: ' . $table_name);
+        prod_trace('ERROR', 'Failed to create table: ' . $table_name);
+        prod_trace('ERROR', 'SQL: ' . $sql);
+        prod_trace('ERROR', 'Error details: ' . $wpdb->last_error);
         return false;  // Table creation failed
     }
 
@@ -219,9 +218,9 @@ function create_conversation_logging_table() {
 
         // Check for errors after dbDelta
         if ($wpdb->last_error) {
-            back_trace('ERROR', 'Failed to create table: ' . $table_name);
-            back_trace('ERROR', 'SQL: ' . $sql);
-            back_trace('ERROR', 'Error details: ' . $wpdb->last_error);
+            prod_trace('ERROR', 'Failed to create table: ' . $table_name);
+            prod_trace('ERROR', 'SQL: ' . $sql);
+            prod_trace('ERROR', 'Error details: ' . $wpdb->last_error);
             return false;  // Table creation failed
         }
     }
@@ -449,7 +448,7 @@ function chatbot_chatgpt_add_sentiment_score_column() {
     $result = $wpdb->query($sql);
     
     if ($result === false) {
-        back_trace('ERROR', 'Error adding sentiment_score column: ' . $wpdb->last_error);
+        prod_trace('ERROR', 'Error adding sentiment_score column: ' . $wpdb->last_error);
         return false;
     }
     

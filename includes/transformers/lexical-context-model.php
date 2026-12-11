@@ -10277,7 +10277,7 @@ function transformer_model_lexical_context_build_sentences_from_documents( $docu
                 $sentenceScores = array();
                 $fallback       = 0;
                 if ( transformer_model_lexical_context_is_lcm_diagnostics_enabled() && function_exists( 'back_trace' ) ) {
-                    back_trace( 'NOTICE', '[LCM][answerability_gate] fallback=0 reason="constraint_gate_applied"' );
+                    prod_trace( 'NOTICE', '[LCM][answerability_gate] fallback=0 reason="constraint_gate_applied"' );
                 }
             } else {
                 $fallback = 1;

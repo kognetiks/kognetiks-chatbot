@@ -54,7 +54,7 @@ Kognetiks Chatbot includes locally hosted MathJax components for mathematical no
 
 The bundled MathJax components are configured with additional security controls appropriate for rendering chatbot content.
 
-## What's new in Version 2.6.3 - Released TBD
+## What's new in Version 2.6.3 - Released 2026-12-11
 
 ### Improvements
 * **Assistants**: Assistant IDs and Prompt IDs are no longer required.
