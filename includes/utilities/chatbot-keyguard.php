@@ -169,6 +169,9 @@ function chatbot_chatgpt_decrypt_api_key($data, $option_name = null) {
             case 'Local':
                 $option_name = 'chatbot_local_api_key';
                 break;
+            case 'Ollama':
+                $option_name = 'chatbot_ollama_api_key';
+                break;
             default:
                 $option_name = null;
         }

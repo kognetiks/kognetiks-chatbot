@@ -1805,7 +1805,7 @@ function chatbot_chatgpt_handle_insights_email_scheduling($old_value, $new_value
             kognetiks_insights_unschedule_proof_of_value_email();
         } else {
             // Fallback: clear the hook directly if function doesn't exist
-            wp_clear_scheduled_hook('kognetiks_insights_send_proof_of_value_email_hook');
+            wp_unschedule_hook('kognetiks_insights_send_proof_of_value_email_hook');
         }
     }
     // Also handle case where it's already No (in case it wasn't cleared before)
@@ -1814,7 +1814,7 @@ function chatbot_chatgpt_handle_insights_email_scheduling($old_value, $new_value
             kognetiks_insights_unschedule_proof_of_value_email();
         } else {
             // Fallback: clear the hook directly if function doesn't exist
-            wp_clear_scheduled_hook('kognetiks_insights_send_proof_of_value_email_hook');
+            wp_unschedule_hook('kognetiks_insights_send_proof_of_value_email_hook');
         }
     }
     // If enabled is Yes, check if we need to reschedule (period might have changed)

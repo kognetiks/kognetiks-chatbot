@@ -2,7 +2,17 @@
 
 ## What's new in Version 2.6.4 - Released TBD
 
-* **TBD**: TBD
+### Improvements
+* **Ollama**: Ollama is now an AI platform option. Set its server address and model in the new Ollama settings tab. Local Ollama models do not need an API key, and the first installed model is selected by default.
+* **Ollama timeout**: Ollama has its own timeout setting, so large models that take minutes to load can finish. The timeout is capped at 10 minutes.
+* **Premium override**: The developer premium override is honoured only when `CHATBOT_CHATGPT_DEV_PREMIUM` is defined as `true` in wp-config.php.
+
+### Bug Fixes
+* **Proof of Value emails**: Scheduled Proof of Value reports now run on WP-Cron in every build. Previously, the free tier's weekly report had no listener.
+* **Proof of Value scheduling**: Scheduled events are found whatever their arguments, so duplicate events are no longer created.
+* **JAN.AI (Local Server) settings**: The API key, model, and connection status now use the correct saved settings.
+* **JAN.AI default address**: The default base URL is now `http://127.0.0.1:1337/v1`.
+* **Local and Ollama errors**: Errors from these servers are returned as chat replies, so the typing indicator clears.
 
 ## What's new in Version 2.6.3 - Released 2026-12-11
 

@@ -92,14 +92,20 @@ if ( ! defined( 'WPINC' ) ) {
         update_option('chatbot_transformer_model_api_status', $updated_status);
     } elseif ($chatbot_chatbot_ai_platform_choice == 'Local Server') {
         $updated_status = 'API Testing Not Required';
-        $api_key = esc_attr(get_option('chatbot_local_server_api_key', 'NOT SET'));
+        // Use the real chatbot_local_* options (JAN.AI Local Server settings).
+        $api_key = esc_attr(get_option('chatbot_local_api_key', ''));
         // Decrypt the API key - Ver 2.2.6
         $api_key = chatbot_chatgpt_decrypt_api_key($api_key);
         // Model and message for testing
-        $model = esc_attr(get_option('chatbot_local_server_model_choice', 'local-server'));
+        $model = esc_attr(get_option('chatbot_local_model_choice', 'llama3.2-3b-instruct'));
         $updated_status = kchat_fetch_api_status($api_key, $model);
-        update_option('chatbot_local_server_api_status', 'API Error Type: Status Unknown');
-        update_option('chatbot_local_server_api_status', $updated_status);
+        update_option('chatbot_local_api_status', 'API Error Type: Status Unknown');
+        update_option('chatbot_local_api_status', $updated_status);
+    } elseif ($chatbot_chatbot_ai_platform_choice == 'Ollama') {
+        // Lists models (GET /api/tags) without loading one, so the check is quick.
+        update_option('chatbot_ollama_api_status', 'API Error Type: Status Unknown');
+        $updated_status = chatbot_ollama_connection_status();
+        update_option('chatbot_ollama_api_status', $updated_status);
     } else {
         $updated_status = 'API Error Type: Platform Choice Invalid';
     }
@@ -677,13 +683,8 @@ function kchat_fetch_api_status($api_key, $model) {
 
         case 'Local Server':
 
-            update_option('chatbot_mistral_api_status', 'API Error Type: Status Unknown');
-            $api_key = esc_attr(get_option('chatbot_local_server_api_key', 'NOT SET'));
-            // Decrypt the API key - Ver 2.2.6
-            $api_key = chatbot_chatgpt_decrypt_api_key($api_key);
+            update_option('chatbot_local_api_status', 'API Error Type: Status Unknown');
             
-            // Model and message for testing
-            $model = esc_attr(get_option('chatbot_local_server_model_choice', 'llama3.2-3b-instruct'));
             
             // The current DeepSeek API URL endpoint
             // $api_url = 'https://127.0.0.1:1337/v1/chat/completions';
@@ -802,7 +803,7 @@ function kchat_fetch_api_status($api_key, $model) {
 
             }
             
-            update_option('chatbot_mistral_api_status', $updated_status);
+            update_option('chatbot_local_api_status', $updated_status);
 
             return $updated_status;
 

@@ -41,7 +41,7 @@ function chatbot_ai_platform_choice_callback($args) {
 
     $chatbot_ai_platform_choice = esc_attr(get_option('chatbot_ai_platform_choice', 'OpenAI'));
 
-    $platforms = ['Anthropic', 'Azure OpenAI', 'DeepSeek', 'Google', 'Local Server', 'Markov Chain', 'Mistral', 'NVIDIA', 'OpenAI', 'Transformer'];
+    $platforms = ['Anthropic', 'Azure OpenAI', 'DeepSeek', 'Google', 'Local Server', 'Markov Chain', 'Mistral', 'NVIDIA', 'Ollama', 'OpenAI', 'Transformer'];
     if (!in_array($chatbot_ai_platform_choice, $platforms)) {
         $chatbot_ai_platform_choice = 'OpenAI';
     }
@@ -59,6 +59,7 @@ function chatbot_ai_platform_choice_callback($args) {
         <option value="Local Server" <?php selected( $chatbot_ai_platform_choice, 'Local Server' ); ?>><?php echo esc_html( 'Local Server' ); ?></option>
         <option value="Mistral" <?php selected( $chatbot_ai_platform_choice, 'Mistral' ); ?>><?php echo esc_html( 'Mistral' ); ?></option>
         <option value="NVIDIA" <?php selected( $chatbot_ai_platform_choice, 'NVIDIA' ); ?>><?php echo esc_html( 'NVIDIA' ); ?></option>
+        <option value="Ollama" <?php selected( $chatbot_ai_platform_choice, 'Ollama' ); ?>><?php echo esc_html( 'Ollama' ); ?></option>
         <?php
         $chatbot_chatgpt_enable_beta_features = esc_attr(get_option('chatbot_chatgpt_enable_beta_features', 'no'));
         if ($chatbot_chatgpt_enable_beta_features === 'yes') : ?>

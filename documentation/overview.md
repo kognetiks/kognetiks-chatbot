@@ -17,6 +17,9 @@ The **Kognetiks Chatbot** plugin relies on external AI services to provide chatb
 - **Mistral**: [Terms of Service](https://mistral.ai/terms#terms-of-service) | [Privacy Policy](https://mistral.ai/terms#privacy-policy)
 - **Google**: [Terms of Use](https://ai.google.dev/gemini-api/terms) | [Privacy Policy](https://policies.google.com/privacy)
 - **JAN.AI**: [About](https://jan.ai/about) | [Privacy Policy](https://jan.ai/docs/privacy-policy)
+- **Ollama**: [Terms of Service](https://ollama.com/terms) | [Privacy Policy](https://ollama.com/privacy)
+- JAN.AI runs models on the server you set up. If you add a cloud provider inside JAN.AI, such as OpenAI or Anthropic, requests for those models are sent to that provider, and its terms and privacy policy apply. Local JAN.AI models do not need an API key. A provider key you add inside JAN.AI is stored and used by JAN.AI.
+- Ollama runs on a server you choose, and you set its address in the Ollama settings. Models that run locally do not need an API key. Some Ollama models run in Ollama's cloud instead. For those, the Ollama server signs in to Ollama's cloud or uses an Ollama API key, so your prompts leave your server and Ollama's terms and privacy policy apply to them. A remote Ollama host may also require an API key.
 
 **IMPORTANT**:
 
@@ -56,7 +59,17 @@ The bundled MathJax components are configured with additional security controls 
 
 ## What's new in Version 2.6.4 - Released TBD
 
-* **TBD**: TBD
+### Improvements
+* **Ollama**: Ollama is now an AI platform option. Set its server address and model in the new Ollama settings tab. Local Ollama models do not need an API key, and the first installed model is selected by default.
+* **Ollama timeout**: Ollama has its own timeout setting, so large models that take minutes to load can finish. The timeout is capped at 10 minutes.
+* **Premium override**: The developer premium override is honoured only when `CHATBOT_CHATGPT_DEV_PREMIUM` is defined as `true` in wp-config.php.
+
+### Bug Fixes
+* **Proof of Value emails**: Scheduled Proof of Value reports now run on WP-Cron in every build. Previously, the free tier's weekly report had no listener.
+* **Proof of Value scheduling**: Scheduled events are found whatever their arguments, so duplicate events are no longer created.
+* **JAN.AI (Local Server) settings**: The API key, model, and connection status now use the correct saved settings.
+* **JAN.AI default address**: The default base URL is now `http://127.0.0.1:1337/v1`.
+* **Local and Ollama errors**: Errors from these servers are returned as chat replies, so the typing indicator clears.
 
 ## What's new in Version 2.6.3 - Released 2026-12-11
 
@@ -236,7 +249,7 @@ While AI-powered applications strive for accuracy, they can sometimes make mista
 
 ## Disclaimer
 
-WordPress, OpenAI, ChatGPT, NVIDIA, NIM, Anthropic, Claude, DeepSeek, Google, Mistral, Azure, JAN.AI and related trademarks are the property of their respective owners. Kognetiks is an independent entity and is not affiliated with, endorsed by, or sponsored by WordPress Foundation, OpenAI, NVIDIA, Anthropic, DeepSeek, Google or Mistral or other AI vendor or platform.
+WordPress, OpenAI, ChatGPT, NVIDIA, NIM, Anthropic, Claude, DeepSeek, Google, Mistral, Azure, JAN.AI, Ollama and related trademarks are the property of their respective owners. Kognetiks is an independent entity and is not affiliated with, endorsed by, or sponsored by WordPress Foundation, OpenAI, NVIDIA, Anthropic, DeepSeek, Google or Mistral or other AI vendor or platform.
 
 ---
 

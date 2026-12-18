@@ -428,6 +428,9 @@ function chatbot_chatgpt_shortcode( $atts = [], $content = null, $tag = '' ) {
             case 'Local Server':
                 $model = esc_attr(get_option('chatbot_local_model_choice', 'llama3.2-3b-instruct'));
                 break;
+            case 'Ollama':
+                $model = sanitize_text_field(get_option('chatbot_ollama_model_choice', ''));
+                break;
             default:
                 $model = chatbot_chatgpt_resolve_openai_chat_model();
         }

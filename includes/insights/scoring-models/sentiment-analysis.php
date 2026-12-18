@@ -410,6 +410,214 @@ function kognetiks_insights_compute_sentiment_score_simple($message_text) {
 }   
 
 // Compute the sentiment score for a message using an AI model
+/**
+ * POST a JSON request for a sentiment call. Returns the decoded body, or an empty array on failure.
+ * Keys and response bodies are never logged.
+ *
+ * @param string $url     Endpoint URL.
+ * @param array  $headers Request headers.
+ * @param array  $body    Request body (encoded as JSON).
+ * @return array
+ */
+function kognetiks_insights_sentiment_post( $url, $headers, $body ) {
+
+    $response = wp_remote_post(
+        $url,
+        array(
+            'headers'     => $headers,
+            'body'        => wp_json_encode( $body ),
+            'method'      => 'POST',
+            'timeout'     => 60,
+            'data_format' => 'body',
+        )
+    );
+
+    if ( is_wp_error( $response ) ) {
+        prod_trace( 'ERROR', 'Sentiment request failed: ' . $response->get_error_message() );
+        return array();
+    }
+
+    $code = wp_remote_retrieve_response_code( $response );
+    if ( $code < 200 || $code >= 300 ) {
+        prod_trace( 'ERROR', 'Sentiment request returned HTTP ' . $code );
+        return array();
+    }
+
+    $data = json_decode( wp_remote_retrieve_body( $response ), true );
+    return is_array( $data ) ? $data : array();
+
+}
+
+/**
+ * Headers for a Bearer-authenticated JSON request. The key is omitted when blank.
+ *
+ * @param string $api_key Decrypted API key (may be blank).
+ * @return array
+ */
+function kognetiks_insights_sentiment_bearer_headers( $api_key ) {
+
+    $headers = array( 'Content-Type' => 'application/json' );
+    if ( is_string( $api_key ) && '' !== trim( $api_key ) ) {
+        $headers['Authorization'] = 'Bearer ' . trim( $api_key );
+    }
+    return $headers;
+
+}
+
+/**
+ * Call an OpenAI-compatible chat completions endpoint and return the reply text.
+ * Used by OpenAI, Azure OpenAI, DeepSeek, Mistral, NVIDIA, and the Local (JAN.AI) server.
+ *
+ * @param string $url     Full chat completions URL.
+ * @param array  $headers Request headers.
+ * @param string $model   Model name.
+ * @param string $prompt  Prompt text.
+ * @param string $token_param Token limit field name ('max_tokens' or 'max_completion_tokens').
+ * @return string
+ */
+function kognetiks_insights_chat_completions_text( $url, $headers, $model, $prompt, $token_param = 'max_tokens' ) {
+
+    $body = array(
+        'model'      => (string) $model,
+        'messages'   => array( array( 'role' => 'user', 'content' => $prompt ) ),
+        $token_param => 256,
+    );
+    if ( 'max_tokens' === $token_param ) {
+        $body['temperature'] = 0;
+    }
+
+    $data = kognetiks_insights_sentiment_post( $url, $headers, $body );
+    return isset( $data['choices'][0]['message']['content'] ) && is_string( $data['choices'][0]['message']['content'] )
+        ? $data['choices'][0]['message']['content']
+        : '';
+
+}
+
+/**
+ * Read a sentiment score (-1 to 1) from model text. Returns 0 when no number is found.
+ *
+ * @param string $text Model reply.
+ * @return float
+ */
+function kognetiks_insights_sentiment_score_from_text( $text ) {
+
+    if ( preg_match( '/-?\d+(?:\.\d+)?/', (string) $text, $matches ) ) {
+        return (float) $matches[0];
+    }
+    return 0.0;
+
+}
+
+// OpenAI - Chat Completions API
+function kognetiks_insights_openai_api_call( $api_key, $prompt, $model = '' ) {
+    $base = rtrim( chatbot_chatgpt_get_provider_base_url( 'chatbot_chatgpt_base_url', 'https://api.openai.com/v1' ), '/' );
+    if ( empty( $model ) ) {
+        $model = chatbot_chatgpt_resolve_openai_chat_model();
+    }
+    $text = kognetiks_insights_chat_completions_text( $base . '/chat/completions', kognetiks_insights_sentiment_bearer_headers( $api_key ), $model, $prompt, 'max_completion_tokens' );
+    return kognetiks_insights_sentiment_score_from_text( $text );
+}
+
+// Anthropic - Messages API
+function kognetiks_insights_anthropic_api_call( $api_key, $prompt, $model = '' ) {
+    $base    = rtrim( chatbot_chatgpt_get_provider_base_url( 'chatbot_anthropic_base_url', 'https://api.anthropic.com/v1' ), '/' );
+    $headers = array(
+        'x-api-key'         => $api_key,
+        'anthropic-version' => '2023-06-01',
+        'Content-Type'      => 'application/json',
+    );
+    if ( empty( $model ) ) {
+        $model = chatbot_anthropic_default_model();
+    }
+    $body = array(
+        'model'      => $model,
+        'max_tokens' => 256,
+        'messages'   => array( array( 'role' => 'user', 'content' => $prompt ) ),
+    );
+    $data = kognetiks_insights_sentiment_post( $base . '/messages', $headers, $body );
+    $text = ( isset( $data['content'][0]['text'] ) && is_string( $data['content'][0]['text'] ) ) ? $data['content'][0]['text'] : '';
+    return kognetiks_insights_sentiment_score_from_text( $text );
+}
+
+// Azure OpenAI - the endpoint includes the resource, deployment, and API version
+function kognetiks_insights_azure_api_call( $api_key, $prompt, $model = '' ) {
+    $headers = array(
+        'api-key'      => trim( (string) $api_key ),
+        'Content-Type' => 'application/json',
+    );
+    $text = kognetiks_insights_chat_completions_text( get_chat_completions_api_url(), $headers, $model, $prompt );
+    return kognetiks_insights_sentiment_score_from_text( $text );
+}
+
+// Google Gemini - generateContent API (key sent in a header, not the URL)
+function kognetiks_insights_google_api_call( $api_key, $prompt, $model = '' ) {
+    $base  = rtrim( chatbot_chatgpt_get_provider_base_url( 'chatbot_google_base_url', 'https://generativelanguage.googleapis.com/v1beta' ), '/' );
+    $base  = preg_replace( '#/models$#', '', $base );
+    $model = ! empty( $model ) ? chatbot_google_resolve_model( $model ) : chatbot_google_resolve_model();
+    $headers = array(
+        'x-goog-api-key' => trim( (string) $api_key ),
+        'Content-Type'   => 'application/json',
+    );
+    $body = array(
+        'contents'         => array( array( 'role' => 'user', 'parts' => array( array( 'text' => $prompt ) ) ) ),
+        'generationConfig' => array( 'maxOutputTokens' => 256, 'temperature' => 0 ),
+    );
+    $data  = kognetiks_insights_sentiment_post( $base . '/models/' . $model . ':generateContent', $headers, $body );
+    $text  = '';
+    if ( isset( $data['candidates'][0]['content']['parts'] ) && is_array( $data['candidates'][0]['content']['parts'] ) ) {
+        foreach ( $data['candidates'][0]['content']['parts'] as $part ) {
+            if ( isset( $part['text'] ) && is_string( $part['text'] ) ) {
+                $text .= $part['text'];
+            }
+        }
+    }
+    return kognetiks_insights_sentiment_score_from_text( $text );
+}
+
+// DeepSeek - OpenAI-compatible
+function kognetiks_insights_deepseek_api_call( $api_key, $prompt, $model = '' ) {
+    $base  = rtrim( chatbot_chatgpt_get_provider_base_url( 'chatbot_deepseek_base_url', 'https://api.deepseek.com' ), '/' );
+    $model = ! empty( $model ) ? $model : 'deepseek-chat';
+    $text  = kognetiks_insights_chat_completions_text( $base . '/chat/completions', kognetiks_insights_sentiment_bearer_headers( $api_key ), $model, $prompt );
+    return kognetiks_insights_sentiment_score_from_text( $text );
+}
+
+// Mistral - OpenAI-compatible
+function kognetiks_insights_mistral_api_call( $api_key, $prompt, $model = '' ) {
+    $base  = rtrim( chatbot_chatgpt_get_provider_base_url( 'chatbot_mistral_base_url', 'https://api.mistral.ai/v1' ), '/' );
+    $model = ! empty( $model ) ? $model : 'mistral-small-latest';
+    $text  = kognetiks_insights_chat_completions_text( $base . '/chat/completions', kognetiks_insights_sentiment_bearer_headers( $api_key ), $model, $prompt );
+    return kognetiks_insights_sentiment_score_from_text( $text );
+}
+
+// NVIDIA - OpenAI-compatible
+function kognetiks_insights_nvidia_api_call( $api_key, $prompt, $model = '' ) {
+    $base = rtrim( chatbot_chatgpt_get_provider_base_url( 'chatbot_nvidia_base_url', 'https://integrate.api.nvidia.com/v1' ), '/' );
+    $text = kognetiks_insights_chat_completions_text( $base . '/chat/completions', kognetiks_insights_sentiment_bearer_headers( $api_key ), $model, $prompt );
+    return kognetiks_insights_sentiment_score_from_text( $text );
+}
+
+// Local Server (JAN.AI) - OpenAI-compatible; the key is optional
+function kognetiks_insights_local_api_call( $api_key, $prompt, $model = '' ) {
+    $base = rtrim( chatbot_chatgpt_get_provider_base_url( 'chatbot_local_base_url', 'http://127.0.0.1:1337/v1' ), '/' );
+    $text = kognetiks_insights_chat_completions_text( $base . '/chat/completions', kognetiks_insights_sentiment_bearer_headers( $api_key ), $model, $prompt );
+    return kognetiks_insights_sentiment_score_from_text( $text );
+}
+
+// Ollama - native chat endpoint (uses the Ollama module's URL and optional key)
+function kognetiks_insights_ollama_api_call( $api_key, $prompt, $model = '' ) {
+    $body = array(
+        'model'    => (string) $model,
+        'messages' => array( array( 'role' => 'user', 'content' => $prompt ) ),
+        'stream'   => false,
+        'think'    => false,
+        'options'  => array( 'num_predict' => 256, 'temperature' => 0 ),
+    );
+    $data = kognetiks_insights_sentiment_post( chatbot_ollama_get_base_url() . '/api/chat', chatbot_ollama_get_headers(), $body );
+    $text = ( isset( $data['message']['content'] ) && is_string( $data['message']['content'] ) ) ? $data['message']['content'] : '';
+    return kognetiks_insights_sentiment_score_from_text( $text );
+}
+
 function kognetiks_insights_compute_sentiment_score_ai_based($message_text) {
 
     // Get the AI Platform Choice from the options table
@@ -441,6 +649,9 @@ function kognetiks_insights_compute_sentiment_score_ai_based($message_text) {
         case 'Local Server':
             $ai_model_choice = get_option('chatbot_local_model_choice');
             break;
+        case 'Ollama':
+            $ai_model_choice = get_option('chatbot_ollama_model_choice');
+            break;
         default:
             $ai_model_choice = chatbot_chatgpt_resolve_openai_chat_model( '' );
     }
@@ -457,56 +668,60 @@ function kognetiks_insights_compute_sentiment_score_ai_based($message_text) {
             // Decrypt the API Key
             $api_key = chatbot_chatgpt_decrypt_api_key($api_key);
             // Call OpenAI API
-            $sentiment_score = kognetiks_insights_openai_api_call($api_key, $sentiment_prompt . $message_text);
+            $sentiment_score = kognetiks_insights_openai_api_call($api_key, $sentiment_prompt . $message_text, $ai_model_choice);
             break;
         case 'Anthropic':
             $api_key = get_option('chatbot_anthropic_api_key');
             // Decrypt the API Key
             $api_key = chatbot_chatgpt_decrypt_api_key($api_key);
             // Call Anthropic API
-            $sentiment_score = kognetiks_insights_anthropic_api_call($api_key, $sentiment_prompt . $message_text);
+            $sentiment_score = kognetiks_insights_anthropic_api_call($api_key, $sentiment_prompt . $message_text, $ai_model_choice);
             break;
         case 'Azure OpenAI':
             $api_key = get_option('chatbot_azure_api_key');
             // Decrypt the API Key
             $api_key = chatbot_chatgpt_decrypt_api_key($api_key);
             // Call Azure OpenAI API
-            $sentiment_score = kognetiks_insights_azure_api_call($api_key, $sentiment_prompt . $message_text);
+            $sentiment_score = kognetiks_insights_azure_api_call($api_key, $sentiment_prompt . $message_text, $ai_model_choice);
             break;
         case 'Google':
             $api_key = get_option('chatbot_google_api_key');
             // Decrypt the API Key
             $api_key = chatbot_chatgpt_decrypt_api_key($api_key);
             // Call Google API
-            $sentiment_score = kognetiks_insights_google_api_call($api_key, $sentiment_prompt . $message_text);
+            $sentiment_score = kognetiks_insights_google_api_call($api_key, $sentiment_prompt . $message_text, $ai_model_choice);
             break;
         case 'DeepSeek':
             $api_key = get_option('chatbot_deepseek_api_key');
             // Decrypt the API Key
             $api_key = chatbot_chatgpt_decrypt_api_key($api_key);
             // Call DeepSeek API
-            $sentiment_score = kognetiks_insights_deepseek_api_call($api_key, $sentiment_prompt . $message_text);
+            $sentiment_score = kognetiks_insights_deepseek_api_call($api_key, $sentiment_prompt . $message_text, $ai_model_choice);
             break;
         case 'Mistral':
             $api_key = get_option('chatbot_mistral_api_key');
             // Decrypt the API Key
             $api_key = chatbot_chatgpt_decrypt_api_key($api_key);
             // Call Mistral API
-            $sentiment_score = kognetiks_insights_mistral_api_call($api_key, $sentiment_prompt . $message_text);
+            $sentiment_score = kognetiks_insights_mistral_api_call($api_key, $sentiment_prompt . $message_text, $ai_model_choice);
             break;
         case 'NVIDIA':
             $api_key = get_option('chatbot_nvidia_api_key');
             // Decrypt the API Key
             $api_key = chatbot_chatgpt_decrypt_api_key($api_key);
             // Call NVIDIA API
-            $sentiment_score = kognetiks_insights_nvidia_api_call($api_key, $sentiment_prompt . $message_text);
+            $sentiment_score = kognetiks_insights_nvidia_api_call($api_key, $sentiment_prompt . $message_text, $ai_model_choice);
             break;
         case 'Local Server':
-            $api_key = get_option('chatbot_local_server_api_key');
+            $api_key = get_option('chatbot_local_api_key');
             // Decrypt the API Key
             $api_key = chatbot_chatgpt_decrypt_api_key($api_key);
             // Call the Local Server API
-            $sentiment_score = kognetiks_insights_local_api_call($api_key, $sentiment_prompt . $message_text);
+            $sentiment_score = kognetiks_insights_local_api_call($api_key, $sentiment_prompt . $message_text, $ai_model_choice);
+            break;
+        case 'Ollama':
+            // Call the Ollama API (key and URL come from the Ollama settings)
+            $sentiment_score = kognetiks_insights_ollama_api_call($api_key, $sentiment_prompt . $message_text, $ai_model_choice);
             break;
         default:
             // If no platform is selected, return neutral sentiment

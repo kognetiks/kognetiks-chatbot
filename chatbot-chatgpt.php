@@ -174,6 +174,7 @@ require_once plugin_dir_path(__FILE__) . 'includes/chatbot-call-google-api.php';
 require_once plugin_dir_path(__FILE__) . 'includes/chatbot-call-kognetiks-api-mc.php';      // Kognetiks - Markov Chain API - Ver 2.1.6
 require_once plugin_dir_path(__FILE__) . 'includes/chatbot-call-kognetiks-api-tm.php';      // Kognetiks - Transformer Model API - Ver 2.2.0
 require_once plugin_dir_path(__FILE__) . 'includes/chatbot-call-local-api.php';             // Local API - Ver 2.2.6
+require_once plugin_dir_path(__FILE__) . 'includes/chatbot-call-ollama-api.php';            // Ollama API - Ver 2.6.4
 require_once plugin_dir_path(__FILE__) . 'includes/chatbot-call-mistral-api.php';           // Mistral API - Ver 2.3.0
 require_once plugin_dir_path(__FILE__) . 'includes/chatbot-call-mistral-agent-api.php';     // Mistral Agent API - Ver 2.3.0
 require_once plugin_dir_path(__FILE__) . 'includes/chatbot-call-nvidia-api.php';            // NVIDIA API - Ver 2.1.8
@@ -225,6 +226,7 @@ require_once plugin_dir_path(__FILE__) . 'includes/settings/chatbot-settings-api
 require_once plugin_dir_path(__FILE__) . 'includes/settings/chatbot-settings-api-google.php';               // Google - Ver 2.3.9
 require_once plugin_dir_path(__FILE__) . 'includes/settings/chatbot-settings-api-nvidia.php';               // NVIDIA
 require_once plugin_dir_path(__FILE__) . 'includes/settings/chatbot-settings-api-local.php';                // Local Server - Ver 2.2.6
+require_once plugin_dir_path(__FILE__) . 'includes/settings/chatbot-settings-api-ollama.php';               // Ollama - Ver 2.6.4
 require_once plugin_dir_path(__FILE__) . 'includes/settings/chatbot-settings-api-mistral-agents.php';       // Mistral Agents - Ver 2.3.0
 require_once plugin_dir_path(__FILE__) . 'includes/settings/chatbot-settings-api-mistral.php';              // Mistral
 require_once plugin_dir_path(__FILE__) . 'includes/settings/chatbot-settings-api-openai-assistants.php';    // OpenAI ChatGPT
@@ -390,6 +392,21 @@ if ( function_exists( 'chatbot_chatgpt_is_premium' ) && chatbot_chatgpt_is_premi
     chatbot_chatgpt_load_insights_files();
 }
 
+// Proof of Value runs from WP-Cron in every build (the free tier is a weekly basic report).
+// Its callback lives in automated-emails.php, which otherwise loads only in the premium build
+// or from the Reporting tab, so a scheduled event had no listener. On cron requests, load that
+// file when Proof of Value is enabled. (wp_next_scheduled() is not used here: events carry
+// [period, email] arguments, so an argument-less lookup does not find them.) Premium-only
+// content inside the file is still gated by kognetiks_insights_is_premium(). - Ver 2.6.4
+if ( defined( 'DOING_CRON' ) && DOING_CRON
+    && ! function_exists( 'kognetiks_insights_send_proof_of_value_email_callback' )
+    && 'Yes' === get_option( 'chatbot_chatgpt_insights_email_enabled', 'No' ) ) {
+    $chatbot_chatgpt_proof_of_value_file = plugin_dir_path( __FILE__ ) . 'includes/insights/automated-emails.php';
+    if ( file_exists( $chatbot_chatgpt_proof_of_value_file ) ) {
+        require_once $chatbot_chatgpt_proof_of_value_file;
+    }
+}
+
 // Handle plan changes and premium activation - Ver 2.4.2
 // This ensures Insights files are loaded after plan upgrades
 add_action( 'fs_after_account_plan_sync_chatbot-chatgpt', function() {
@@ -488,6 +505,11 @@ $chatbot_platforms = array(
         'model_option'  => 'chatbot_local_model_choice',
         'default_model' => 'llama3.2-3b-instruct',
     ),
+    'Ollama'       => array(
+        'option'        => 'chatbot_ollama_api_enabled',
+        'model_option'  => 'chatbot_ollama_model_choice',
+        'default_model' => '',
+    ),
 );
 
 // Fall back to OpenAI for anything unrecognized (mirrors the old `default:` case).
@@ -513,6 +535,9 @@ if ( 'OpenAI' === $chatbot_ai_platform_choice ) {
     if ( false === $stored_openai_model || '' === $stored_openai_model ) {
         update_option( 'chatbot_chatgpt_model_choice', chatbot_chatgpt_resolve_openai_chat_model( '' ) );
     }
+} elseif ( 'Ollama' === $chatbot_ai_platform_choice ) {
+    // Ollama ships no default model: seed the first installed one when none is saved.
+    chatbot_ollama_seed_default_model();
 } elseif ( get_option( $active['model_option'] ) === null ) {
     update_option( $active['model_option'], $active['default_model'] );
 }
@@ -1152,6 +1177,12 @@ function chatbot_chatgpt_process_queued_message($message_data) {
             $model = esc_attr(get_option('chatbot_local_model_choice', 'llama3.2-3b-instruct'));
             break;
 
+        case 'Ollama':
+
+            $api_key = chatbot_chatgpt_decrypt_api_key(get_option('chatbot_ollama_api_key', ''));
+            $model = sanitize_text_field(get_option('chatbot_ollama_model_choice', ''));
+            break;
+
         case 'Mistral':
 
             $api_key = esc_attr(get_option('chatbot_mistral_api_key'));
@@ -1370,6 +1401,11 @@ function chatbot_chatgpt_process_queued_message($message_data) {
             case 'Local Server':
 
                 $response = chatbot_chatgpt_call_local_model_api($message);
+                break;
+
+            case 'Ollama':
+
+                $response = chatbot_chatgpt_call_ollama_model_api($message);
                 break;
                 
             case 'Mistral':
@@ -1613,6 +1649,14 @@ function chatbot_chatgpt_send_message() {
             // Decrypt the API key - Ver 2.2.6
             $api_key = chatbot_chatgpt_decrypt_api_key($api_key);
             $model = esc_attr(get_option('chatbot_local_model_choice', 'llama3.2-3b-instruct'));
+            $kchat_settings['chatbot_chatgpt_model'] = $model;
+            $kchat_settings['model'] = $model;
+            break;
+
+        case 'Ollama':
+
+            $api_key = '';
+            $model = sanitize_text_field(get_option('chatbot_ollama_model_choice', ''));
             $kchat_settings['chatbot_chatgpt_model'] = $model;
             $kchat_settings['model'] = $model;
             break;
@@ -2190,6 +2234,14 @@ function chatbot_chatgpt_send_message() {
 
                 break;
 
+            case 'Ollama':
+
+                $kchat_settings['model'] = $model;
+                // Send message to Ollama API - Ver 2.6.4
+                $response = chatbot_chatgpt_call_ollama_model_api($message);
+
+                break;
+
             default:
 
                 $kchat_settings['model'] = $model;
@@ -2210,7 +2262,7 @@ function chatbot_chatgpt_send_message() {
         }
         
         // Local API errors as JSON success so the UI always clears the typing indicator
-        if ($chatbot_ai_platform_choice === 'Local Server' && is_string($response) && str_starts_with($response, 'Error:')) {
+        if (in_array($chatbot_ai_platform_choice, array('Local Server', 'Ollama'), true) && is_string($response) && str_starts_with($response, 'Error:')) {
             delete_transient($conv_lock);
             wp_send_json_success($response);
             return;

@@ -26,7 +26,7 @@ function chatbot_chatgpt_deactivate() {
         kognetiks_insights_unschedule_proof_of_value_email();
     } else {
         // Fallback: clear the hook directly if function doesn't exist
-        wp_clear_scheduled_hook('kognetiks_insights_send_proof_of_value_email_hook');
+        wp_unschedule_hook('kognetiks_insights_send_proof_of_value_email_hook');
     }
     
     // Clean up conversation digest cron job on deactivation
@@ -183,7 +183,7 @@ function chatbot_chatgpt_uninstall() {
 
     // Cron: clear only known hooks you own
     wp_clear_scheduled_hook('knowledge_navigator_scan_hook');
-    wp_clear_scheduled_hook('kognetiks_insights_send_proof_of_value_email_hook');
+    wp_unschedule_hook('kognetiks_insights_send_proof_of_value_email_hook');
     wp_clear_scheduled_hook('kognetiks_insights_send_conversation_digest_email_hook');
     wp_clear_scheduled_hook('chatbot_chatgpt_conversation_log_cleanup_event');
 

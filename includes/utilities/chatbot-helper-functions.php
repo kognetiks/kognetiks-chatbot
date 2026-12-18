@@ -14,8 +14,22 @@ if ( ! defined( 'WPINC' ) ) {
 }
 
 /**
+ * Whether the premium override filter may be honoured on this site.
+ *
+ * Only a developer who defines CHATBOT_CHATGPT_DEV_PREMIUM as exactly true in
+ * wp-config.php can use the override. Host names and IP addresses are not used,
+ * because both can be spoofed or appear on live servers. Never define this on a
+ * live site.
+ *
+ * @return bool
+ */
+function chatbot_chatgpt_premium_override_allowed() {
+    return defined( 'CHATBOT_CHATGPT_DEV_PREMIUM' ) && true === CHATBOT_CHATGPT_DEV_PREMIUM;
+}
+
+/**
  * Check if user has premium access.
- * 
+ *
  * IMPORTANT: Premium features run only in the premium Freemius build
  * (`is__premium_only()`). The free WordPress.org ZIP never unlocks Insights
  * from a paid license alone — install the premium ZIP. Trial also requires
@@ -27,10 +41,11 @@ if ( ! defined( 'WPINC' ) ) {
 function chatbot_chatgpt_is_premium() {
 
     /* ============================================================
-     * EXTERNAL OVERRIDE (e.g. dev plugin)
+     * DEV OVERRIDE (e.g. dev plugin)
+     * Honoured only when CHATBOT_CHATGPT_DEV_PREMIUM is defined as true.
      * ============================================================ */
     $override = apply_filters( 'chatbot_chatgpt_is_premium_override', null );
-    if ( $override === true ) {
+    if ( $override === true && chatbot_chatgpt_premium_override_allowed() ) {
         return true;
     }
 
@@ -210,6 +225,12 @@ function chatbot_chatgpt_get_ajax_timeout_seconds() {
         // Cap UI wait at 3 minutes so a stuck Jan.ai call does not spin for 6+ minutes
         $local_timeout = max( 5, intval( get_option( 'chatbot_local_timeout_setting', 120 ) ) );
         return min( $local_timeout, 180 );
+    }
+
+    if ( $platform === 'Ollama' ) {
+        // Ollama can take minutes to load a large model, so use its own timeout setting (capped at 10 minutes).
+        $ollama_timeout = max( 30, intval( get_option( 'chatbot_ollama_timeout_setting', 360 ) ) );
+        return min( $ollama_timeout, 600 );
     }
 
     return max( 5, intval( get_option( 'chatbot_chatgpt_timeout_setting', 240 ) ) );

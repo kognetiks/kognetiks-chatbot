@@ -283,6 +283,10 @@ function get_api_base_url() {
 
             return chatbot_chatgpt_get_provider_base_url( 'chatbot_local_base_url', 'http://127.0.0.1:1337/v1' );
 
+        case 'Ollama':
+
+            return chatbot_ollama_get_base_url();
+
         case 'OpenAI':
         default:
 
@@ -387,6 +391,12 @@ function get_chat_completions_api_url() {
         case 'Local Server':
 
             return get_api_base_url() . "/chat/completions";
+            break;
+
+        // Ollama native chat endpoint - Ver 2.6.4
+        case 'Ollama':
+
+            return chatbot_ollama_get_base_url() . "/api/chat";
             break;
 
         default:

@@ -98,7 +98,7 @@ Ideal for agencies, consultants, and teams who need to justify ongoing value.
 * Conversation Digest summaries
 * Proof-of-value reporting
 * Reports are designed to be shared as-is, without explanation
-* Supports multiple AI engines (OpenAI, Azure OpenAI, NVIDIA, Anthropic, Mistral, DeepSeek, Google, JAN.AI)
+* Supports multiple AI engines (OpenAI, Azure OpenAI, NVIDIA, Anthropic, Mistral, DeepSeek, Google, JAN.AI, Ollama)
 * Knowledge Navigator for site-aware responses
 * Custom assistants for specific purposes
 * Conversation logging with export options
@@ -127,7 +127,7 @@ The **Kognetiks Chatbot** helps you understand when AI is helping, when it needs
 No. Setup is point-and-click simple.
 
 = Which LLM engines are supported? =
-You can use ChatGPT, NVIDIA, Anthropic, Mistral, DeepSeek, Google, Azure, or a local JAN.AI server.
+You can use ChatGPT, NVIDIA, Anthropic, Mistral, DeepSeek, Google, Azure, or a local JAN.AI or Ollama server.
 
 = How do I know if the chatbot is helping? =
 Kognetiks provides conversation digests and proof-of-value summaries so you can see usage patterns, intent, and engagement without reviewing every conversation.
@@ -147,10 +147,14 @@ The **Kognetiks Chatbot** plugin relies on external AI services to provide chatb
 - **Mistral**: [Terms of Service](https://mistral.ai/terms#terms-of-service) | [Privacy Policy](https://mistral.ai/terms#privacy-policy)
 - **Google**: [Terms of Use](https://ai.google.dev/gemini-api/terms) | [Privacy Policy](https://policies.google.com/privacy)
 - **JAN.AI**: [About](https://jan.ai/about) | [Privacy Policy](https://jan.ai/docs/privacy-policy)
+- **Ollama**: [Terms of Service](https://ollama.com/terms) | [Privacy Policy](https://ollama.com/privacy)
 
 **IMPORTANT**:
 
-- This plugin requires an API key from OpenAI, NVIDIA, Anthropic, DeepSeek, Mistral, Google, or JAN.AI to function. Without an API key, the chatbot cannot process user queries.
+- This plugin requires an API key from OpenAI, NVIDIA, Anthropic, DeepSeek, Mistral, or Google to function. Without an API key, the chatbot cannot process user queries.
+
+- Ollama runs on a server you choose, and you set its address in the Ollama settings. Models that run locally do not need an API key. Some Ollama models run in Ollama's cloud instead. For those, the Ollama server signs in to Ollama's cloud or uses an Ollama API key, so your prompts leave your server and Ollama's terms and privacy policy apply to them. A remote Ollama host may also require an API key.
+- JAN.AI runs models on the server you set up. If you add a cloud provider inside JAN.AI, such as OpenAI or Anthropic, requests for those models are sent to that provider, and its terms and privacy policy apply. Local JAN.AI models do not need an API key. A provider key you add inside JAN.AI is stored and used by JAN.AI.
 
 - Obtain API keys here:
 
@@ -195,7 +199,7 @@ The bundled MathJax components are configured with additional security controls 
 
 == Disclaimer ==
 
-WordPress, OpenAI, ChatGPT, NVIDIA, NIM, Anthropic, Claude, DeepSeek, Mistral, Azure, JAN.AI and related trademarks are the property of their respective owners. Kognetiks is an independent entity and is not affiliated with, endorsed by, or sponsored by WordPress Foundation, OpenAI, NVIDIA, Anthropic, DeepSeek, or Mistral or other AI vendor or platform.
+WordPress, OpenAI, ChatGPT, NVIDIA, NIM, Anthropic, Claude, DeepSeek, Mistral, Azure, JAN.AI, Ollama and related trademarks are the property of their respective owners. Kognetiks is an independent entity and is not affiliated with, endorsed by, or sponsored by WordPress Foundation, OpenAI, NVIDIA, Anthropic, DeepSeek, or Mistral or other AI vendor or platform.
 
 == Screenshots ==
 
@@ -210,7 +214,16 @@ WordPress, OpenAI, ChatGPT, NVIDIA, NIM, Anthropic, Claude, DeepSeek, Mistral, A
 = 2.6.4 - Released TBD =
 
 ### Improvements
-* **TBD**: TBD
+* **Ollama**: Ollama is now an AI platform option. Set its server address and model in the new Ollama settings tab. Local Ollama models do not need an API key, and the first installed model is selected by default.
+* **Ollama timeout**: Ollama has its own timeout setting, so large models that take minutes to load can finish. The timeout is capped at 10 minutes.
+* **Premium override**: The developer premium override is honoured only when `CHATBOT_CHATGPT_DEV_PREMIUM` is defined as `true` in wp-config.php.
+
+### Bug Fixes
+* **Proof of Value emails**: Scheduled Proof of Value reports now run on WP-Cron in every build. Previously, the free tier's weekly report had no listener.
+* **Proof of Value scheduling**: Scheduled events are found whatever their arguments, so duplicate events are no longer created.
+* **JAN.AI (Local Server) settings**: The API key, model, and connection status now use the correct saved settings.
+* **JAN.AI default address**: The default base URL is now `http://127.0.0.1:1337/v1`.
+* **Local and Ollama errors**: Errors from these servers are returned as chat replies, so the typing indicator clears.
 
 = 2.6.3 - Released 2026-12-11 =
 
@@ -661,6 +674,17 @@ WordPress, OpenAI, ChatGPT, NVIDIA, NIM, Anthropic, Claude, DeepSeek, Mistral, A
 * Initial release.
 
 == Upgrade Notice ==
+
+= 2.6.4 =
+
+* **Ollama**: Ollama is now an AI platform option. Set its server address and model in the new Ollama settings tab. Local Ollama models do not need an API key, and the first installed model is selected by default.
+* **Ollama timeout**: Ollama has its own timeout setting, so large models that take minutes to load can finish. The timeout is capped at 10 minutes.
+* **Premium override**: The developer premium override is honoured only when `CHATBOT_CHATGPT_DEV_PREMIUM` is defined as `true` in wp-config.php.
+* **Proof of Value emails**: Scheduled Proof of Value reports now run on WP-Cron in every build. Previously, the free tier's weekly report had no listener.
+* **Proof of Value scheduling**: Scheduled events are found whatever their arguments, so duplicate events are no longer created.
+* **JAN.AI (Local Server) settings**: The API key, model, and connection status now use the correct saved settings.
+* **JAN.AI default address**: The default base URL is now `http://127.0.0.1:1337/v1`.
+* **Local and Ollama errors**: Errors from these servers are returned as chat replies, so the typing indicator clears.
 
 = 1.0.0 =
 * Initial release.

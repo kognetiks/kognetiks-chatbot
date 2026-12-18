@@ -1116,6 +1116,39 @@ function kognetiks_insights_add_monthly_cron_interval( $schedules ) {
 add_filter( 'cron_schedules', 'kognetiks_insights_add_monthly_cron_interval' );
 
 /**
+ * Find every scheduled Proof of Value event, whatever its args.
+ *
+ * wp_next_scheduled() and wp_clear_scheduled_hook() only match events that were
+ * scheduled with the same args. Proof of Value events carry [ period, email_to ],
+ * so argument-less lookups always report "not scheduled" and allow duplicates.
+ *
+ * @return array List of [ 'timestamp' => int, 'args' => array ]
+ */
+function kognetiks_insights_pov_find_events() {
+
+    $found = array();
+    $crons = _get_cron_array();
+    if ( ! is_array( $crons ) ) {
+        return $found;
+    }
+
+    foreach ( $crons as $timestamp => $cron ) {
+        if ( ! isset( $cron[ 'kognetiks_insights_send_proof_of_value_email_hook' ] ) || ! is_array( $cron[ 'kognetiks_insights_send_proof_of_value_email_hook' ] ) ) {
+            continue;
+        }
+        foreach ( $cron[ 'kognetiks_insights_send_proof_of_value_email_hook' ] as $event ) {
+            $found[] = array(
+                'timestamp' => (int) $timestamp,
+                'args'      => isset( $event['args'] ) ? $event['args'] : array(),
+            );
+        }
+    }
+
+    return $found;
+
+}
+
+/**
  * Schedule automated proof of value email cron job.
  *
  * @param string $period 'daily', 'weekly', or 'monthly'
@@ -1124,34 +1157,8 @@ add_filter( 'cron_schedules', 'kognetiks_insights_add_monthly_cron_interval' );
  */
 function kognetiks_insights_schedule_proof_of_value_email( $period = 'weekly', $email_to = '' ) {
 
-    // CRITICAL: Clear ALL existing scheduled hooks FIRST to prevent duplicates
-    // Use multiple methods to ensure complete cleanup
-    wp_clear_scheduled_hook( 'kognetiks_insights_send_proof_of_value_email_hook' );
-    
-    // Double-check: Force clear all instances
-    $crons = _get_cron_array();
-    if ( $crons ) {
-        foreach ( $crons as $timestamp => $cron ) {
-            if ( isset( $cron['kognetiks_insights_send_proof_of_value_email_hook'] ) ) {
-                foreach ( $cron['kognetiks_insights_send_proof_of_value_email_hook'] as $key => $event ) {
-                    wp_unschedule_event( $timestamp, 'kognetiks_insights_send_proof_of_value_email_hook', $event['args'] );
-                }
-            }
-        }
-    }
-    
-    // Verify it's actually cleared before scheduling
-    $still_scheduled = wp_next_scheduled( 'kognetiks_insights_send_proof_of_value_email_hook' );
-    if ( $still_scheduled ) {
-        // If still scheduled, try one more aggressive clear
-        $max_attempts = 20;
-        $attempts = 0;
-        while ( $still_scheduled && $attempts < $max_attempts ) {
-            wp_unschedule_event( $still_scheduled, 'kognetiks_insights_send_proof_of_value_email_hook' );
-            $still_scheduled = wp_next_scheduled( 'kognetiks_insights_send_proof_of_value_email_hook' );
-            $attempts++;
-        }
-    }
+    // CRITICAL: Remove every event for this hook, whatever its args, to prevent duplicates.
+    wp_unschedule_hook( 'kognetiks_insights_send_proof_of_value_email_hook' );
 
     // Check if premium - free users are limited to Weekly
     // Note: Don't modify the saved value here - use it as-is for scheduling
@@ -1178,8 +1185,8 @@ function kognetiks_insights_schedule_proof_of_value_email( $period = 'weekly', $
     }
 
     // Only schedule if we're sure it's cleared
-    $verify_cleared = wp_next_scheduled( 'kognetiks_insights_send_proof_of_value_email_hook' );
-    if ( ! $verify_cleared ) {
+    $verify_cleared = kognetiks_insights_pov_find_events();
+    if ( empty( $verify_cleared ) ) {
         // Schedule the event - use a proper recurring schedule
         // For daily: schedule for next day at the same time
         // For weekly: schedule for next week at the same time
@@ -1222,35 +1229,8 @@ function kognetiks_insights_schedule_proof_of_value_email( $period = 'weekly', $
  */
 function kognetiks_insights_unschedule_proof_of_value_email() {
 
-    // Use the simple method first - wp_clear_scheduled_hook handles all instances
-    wp_clear_scheduled_hook( 'kognetiks_insights_send_proof_of_value_email_hook' );
-    
-    // Force clear all instances using _get_cron_array to ensure complete cleanup
-    $crons = _get_cron_array();
-    if ( $crons ) {
-        foreach ( $crons as $timestamp => $cron ) {
-            if ( isset( $cron['kognetiks_insights_send_proof_of_value_email_hook'] ) ) {
-                foreach ( $cron['kognetiks_insights_send_proof_of_value_email_hook'] as $key => $event ) {
-                    wp_unschedule_event( $timestamp, 'kognetiks_insights_send_proof_of_value_email_hook', $event['args'] );
-                }
-            }
-        }
-    }
-    
-    // Final verification - if still scheduled, try one more aggressive clear
-    $scheduled = wp_next_scheduled( 'kognetiks_insights_send_proof_of_value_email_hook' );
-    if ( $scheduled ) {
-        // If still scheduled after clear, try one more time with a timeout protection
-        // Limit the loop to prevent infinite loops
-        $max_iterations = 20;
-        $iterations = 0;
-        
-        while ( $scheduled && $iterations < $max_iterations ) {
-            wp_unschedule_event( $scheduled, 'kognetiks_insights_send_proof_of_value_email_hook' );
-            $scheduled = wp_next_scheduled( 'kognetiks_insights_send_proof_of_value_email_hook' );
-            $iterations++;
-        }
-    }
+    // wp_unschedule_hook() removes every event for the hook, whatever its args.
+    wp_unschedule_hook( 'kognetiks_insights_send_proof_of_value_email_hook' );
 
 }
 
@@ -1300,10 +1280,10 @@ function kognetiks_insights_init_proof_of_value_email_cron() {
             $period = 'weekly'; // Use Weekly for free users (but don't modify the DB value)
         }
         
-        // Check if cron is already scheduled (this is fast, doesn't load all cron jobs)
-        $scheduled = wp_next_scheduled( 'kognetiks_insights_send_proof_of_value_email_hook' );
+        // Check if cron is already scheduled (any args - Proof of Value events carry [ period, email ])
+        $scheduled = kognetiks_insights_pov_find_events();
         
-        if ( ! $scheduled ) {
+        if ( empty( $scheduled ) ) {
             // Not scheduled, schedule it
             kognetiks_insights_schedule_proof_of_value_email( $period, $email );
         }
@@ -1365,20 +1345,8 @@ add_action( 'admin_init', 'kognetiks_insights_init_proof_of_value_email_cron', 2
  */
 function kognetiks_insights_emergency_stop_emails() {
 
-    // Clear all scheduled hooks
-    wp_clear_scheduled_hook( 'kognetiks_insights_send_proof_of_value_email_hook' );
-    
-    // Force unschedule all instances
-    $crons = _get_cron_array();
-    if ( $crons ) {
-        foreach ( $crons as $timestamp => $cron ) {
-            if ( isset( $cron['kognetiks_insights_send_proof_of_value_email_hook'] ) ) {
-                foreach ( $cron['kognetiks_insights_send_proof_of_value_email_hook'] as $key => $event ) {
-                    wp_unschedule_event( $timestamp, 'kognetiks_insights_send_proof_of_value_email_hook', $event['args'] );
-                }
-            }
-        }
-    }
+    // Clear all scheduled instances, whatever their args
+    wp_unschedule_hook( 'kognetiks_insights_send_proof_of_value_email_hook' );
     
     // Disable the feature in settings
     update_option( 'chatbot_chatgpt_insights_email_enabled', 'No' );

@@ -81,7 +81,7 @@ Kognetiks Chatbot may not be a fit if:
 
 ## Capabilities That Support the Outcome
 
-- Multiple AI engines: OpenAI, Azure OpenAI, NVIDIA, Anthropic, Mistral, DeepSeek, Google, or local JAN.AI
+- Multiple AI engines: OpenAI, Azure OpenAI, NVIDIA, Anthropic, Mistral, DeepSeek, Google, or local JAN.AI or Ollama
 - Knowledge Navigator for site-aware responses
 - Custom assistants and prompts for specific purposes
 - Conversation logging with export options
@@ -89,13 +89,19 @@ Kognetiks Chatbot may not be a fit if:
 - Optional speech recognition and voice replies
 - Embedded or floating chat via shortcode
 
-## What's New in 2.6.4 - Released TBD
+## What's new in Version 2.6.4 - Released TBD
 
 ### Improvements
-* **TBD**: TBD
+* **Ollama**: Ollama is now an AI platform option. Set its server address and model in the new Ollama settings tab. Local Ollama models do not need an API key, and the first installed model is selected by default.
+* **Ollama timeout**: Ollama has its own timeout setting, so large models that take minutes to load can finish. The timeout is capped at 10 minutes.
+* **Premium override**: The developer premium override is honoured only when `CHATBOT_CHATGPT_DEV_PREMIUM` is defined as `true` in wp-config.php.
 
 ### Bug Fixes
-* **TBD**: TBD
+* **Proof of Value emails**: Scheduled Proof of Value reports now run on WP-Cron in every build. Previously, the free tier's weekly report had no listener.
+* **Proof of Value scheduling**: Scheduled events are found whatever their arguments, so duplicate events are no longer created.
+* **JAN.AI (Local Server) settings**: The API key, model, and connection status now use the correct saved settings.
+* **JAN.AI default address**: The default base URL is now `http://127.0.0.1:1337/v1`.
+* **Local and Ollama errors**: Errors from these servers are returned as chat replies, so the typing indicator clears.
 
 ## Installation
 
@@ -111,7 +117,7 @@ Kognetiks Chatbot may not be a fit if:
    In *Settings → Kognetiks Chatbot*, choose your AI platform and enter an API key  
    (OpenAI, NVIDIA, Anthropic, DeepSeek, Google, Mistral, or Azure).
    
-   You can also connect to a local JAN.AI server - no API key needed.
+   You can also connect to a local JAN.AI or Ollama server. Local models need no API key. JAN.AI and Ollama can also forward requests to cloud providers, which then need their own keys and terms.
 
 4. **Add to Your Site**
    Use `[chatbot]` or `[chatbot style=floating]` to add AI chat anywhere.
@@ -129,7 +135,7 @@ No. Setup is point-and-click simple.
 
 **Can I use it without OpenAI?**
 
-Yes. You can use NVIDIA, Anthropic, Mistral, DeepSeek, Google, Azure, or even run your own local AI server like JAN.AI.
+Yes. You can use NVIDIA, Anthropic, Mistral, DeepSeek, Google, Azure, or even run your own local AI server like JAN.AI or Ollama.
 
 **Can I customize the chatbot look?**
 
@@ -155,6 +161,7 @@ By using this plugin, you agree to abide by each service's terms of service and 
 | **Mistral** | [Terms of Service](https://mistral.ai/terms#terms-of-service) | [Privacy Policy](https://mistral.ai/terms#privacy-policy) | [API Key](https://console.mistral.ai/api-keys)
 | **Google** | [Terms of Use](https://ai.google.dev/gemini-api/terms) | [Privacy Policy](https://policies.google.com/privacy) | [API Keys](https://aistudio.google.com/api-keys)
 | **JAN.AI** | [About](https://jan.ai/about) | [Privacy Policy](https://jan.ai/docs/privacy-policy) | [API Keys](https://www.jan.ai/docs/desktop/api-server)
+| **Ollama** | [Terms of Service](https://ollama.com/terms) | [Privacy Policy](https://ollama.com/privacy) | [Download](https://ollama.com) |
 
 **Note:** You are responsible for any fees associated with the use of third-party APIs.
 
@@ -194,7 +201,7 @@ Need help? Visit [https://kognetiks.com/plugin-support/](https://kognetiks.com/p
 
 ## Disclaimer
 
-WordPress is a registered trademark of the WordPress Foundation. OpenAI, ChatGPT, and related trademarks are the property of OpenAI. NVIDIA, NIM, and related trademarks are the property of NVIDIA. Anthropic, Claude, and related trademarks are the property of Anthropic. DeepSeek and related trademarks are the property of DeepSeek. Mistral and related trademarks are the property of Mistral. Google Gemini and related trademarks are the property of Google. JAN.AI and related trademarks are the property of JAN.AI. Kognetiks is an independent entity and is not affiliated with, endorsed by, or sponsored by WordPress Foundation, OpenAI, NVIDIA, Anthropic, DeepSeek, Mistral, Google, JAN.AI.
+WordPress is a registered trademark of the WordPress Foundation. OpenAI, ChatGPT, and related trademarks are the property of OpenAI. NVIDIA, NIM, and related trademarks are the property of NVIDIA. Anthropic, Claude, and related trademarks are the property of Anthropic. DeepSeek and related trademarks are the property of DeepSeek. Mistral and related trademarks are the property of Mistral. Ollama and related trademarks are the property of Ollama Inc. Google Gemini and related trademarks are the property of Google. JAN.AI and related trademarks are the property of JAN.AI. Kognetiks is an independent entity and is not affiliated with, endorsed by, or sponsored by WordPress Foundation, OpenAI, NVIDIA, Anthropic, DeepSeek, Mistral, Google, JAN.AI.
 
 ## Thank You
 
