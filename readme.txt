@@ -199,7 +199,7 @@ The bundled MathJax components are configured with additional security controls 
 
 == Disclaimer ==
 
-WordPress, OpenAI, ChatGPT, NVIDIA, NIM, Anthropic, Claude, DeepSeek, Mistral, Azure, JAN.AI, Ollama and related trademarks are the property of their respective owners. Kognetiks is an independent entity and is not affiliated with, endorsed by, or sponsored by WordPress Foundation, OpenAI, NVIDIA, Anthropic, DeepSeek, or Mistral or other AI vendor or platform.
+WordPress, OpenAI, ChatGPT, NVIDIA, NIM, Anthropic, Claude, DeepSeek, Mistral, Google, Azure, JAN.AI and related trademarks are the property of their respective owners. Ollama and related trademarks are the property of Ollama Inc. Kognetiks is an independent entity and is not affiliated with, endorsed by, or sponsored by WordPress Foundation, OpenAI, NVIDIA, Anthropic, DeepSeek, Mistral, Google, JAN.AI, Ollama or other AI vendor or platform.
 
 == Screenshots ==
 

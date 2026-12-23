@@ -11,7 +11,7 @@
  * Requires at least: 6.0
  * Requires PHP: 8.0
  * License:     GPLv3 or later
- * License URI: https://www.gnu.org/licenses/gpl-30.html
+ * License URI: http://www.gnu.org/licenses/gpl-3.0.html
  * 
  * @copyright Copyright (C) 2023-2026 Stephen Howell
  * @license http://www.gnu.org/licenses/gpl-3.0.html GNU General Public License, version 3 or higher
