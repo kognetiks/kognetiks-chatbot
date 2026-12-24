@@ -32,6 +32,15 @@ function chatbot_chatgpt_deactivate() {
     // Clean up conversation digest cron job on deactivation
     wp_clear_scheduled_hook('kognetiks_insights_send_conversation_digest_email_hook');
 
+    // Clean up automated sentiment scoring cron job on deactivation
+    wp_clear_scheduled_hook('kognetiks_insights_automated_scoring');
+
+    // Clean up recurring housekeeping cron jobs on deactivation
+    wp_clear_scheduled_hook('chatbot_chatgpt_cleanup_event');
+    wp_clear_scheduled_hook('chatbot_chatgpt_cleanup_audio_files');
+    wp_clear_scheduled_hook('chatbot_chatgpt_cleanup_upload_files');
+    wp_clear_scheduled_hook('chatbot_chatgpt_cleanup_download_files');
+
     wp_clear_scheduled_hook('chatbot_chatgpt_cleanup_transcript_files');
     wp_clear_scheduled_hook('chatbot_chatgpt_cleanup_transcripts');
     if ( function_exists( 'chatbot_chatgpt_purge_generated_transcript_files' ) ) {
@@ -186,6 +195,11 @@ function chatbot_chatgpt_uninstall() {
     wp_unschedule_hook('kognetiks_insights_send_proof_of_value_email_hook');
     wp_clear_scheduled_hook('kognetiks_insights_send_conversation_digest_email_hook');
     wp_clear_scheduled_hook('chatbot_chatgpt_conversation_log_cleanup_event');
+    wp_clear_scheduled_hook('kognetiks_insights_automated_scoring');
+    wp_clear_scheduled_hook('chatbot_chatgpt_cleanup_event');
+    wp_clear_scheduled_hook('chatbot_chatgpt_cleanup_audio_files');
+    wp_clear_scheduled_hook('chatbot_chatgpt_cleanup_upload_files');
+    wp_clear_scheduled_hook('chatbot_chatgpt_cleanup_download_files');
 
     if ( $debug ) {
         error_log('[Chatbot] [chatbot-deactivate.php] uninstall: completed ' . ($errors_occurred ? 'with errors' : 'successfully'));
